@@ -37,15 +37,10 @@ return [
     |
     */
 
-        'guards' => [
+    'guards' => [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
-        ],
-
-        'ciudadano' => [
-            'driver' => 'session',
-            'provider' => 'ciudadanos',
         ],
     ],
 
@@ -70,10 +65,6 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
-        ],
-                'ciudadanos' => [
-            'driver' => 'eloquent',
-            'model' => App\Models\Ciudadano::class,
         ],
 
         // 'users' => [
