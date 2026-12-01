@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+
 
 return [
 
@@ -66,14 +66,15 @@ return [
     |
     */
 
-    'providers' => [
+'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => env('AUTH_MODEL', \App\Models\Ciudadano::class),
         ],
-                'ciudadanos' => [
+
+        'ciudadanos' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Ciudadano::class,
+            'model' => \App\Models\Ciudadano::class,
         ],
 
         // 'users' => [
