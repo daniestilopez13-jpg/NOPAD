@@ -22,11 +22,11 @@ use App\Models\Solicitud;
 use App\Repositories\Contracts\SolicitudRepositoryInterface;
 use App\Services\SolicitudService;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 
-// Arranca Laravel en cada prueba (config(), DB, modelos...).
+// No lleva uses(TestCase::class): tests/Pest.php ya asocia la carpeta
+// tests/Feature con Tests\TestCase, que arranca Laravel en cada prueba.
 
 afterEach(function () {
     // Devuelve el reloj a la normalidad para no afectar otras pruebas.
