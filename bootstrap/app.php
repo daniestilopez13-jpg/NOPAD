@@ -1,9 +1,17 @@
 <?php
 
+use App\Http\Controllers\ErrorController;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,4 +26,53 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Toda excepción de una petición web termina en GET /error/{codigo}.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            // Se dejan pasar (Laravel las resuelve): errores de validación (vuelven al
+            // formulario con $errors), falta de sesión (redirige al login), respuestas
+            // ya armadas, peticiones JSON y la propia página de error (evita bucles).
+            if ($e instanceof ValidationException
+                || $e instanceof AuthenticationException
+                || $e instanceof HttpResponseException
+                || $request->expectsJson()
+                || $request->is('api/*')
+                || $request->routeIs('error')) {
+                return null;
+            }
+
+            // Laravel ya convirtió ModelNotFound en 404, AuthorizationException en 403,
+            // token CSRF vencido en 419, etc. Lo demás es un error inesperado: 500.
+            $codigo = ErrorController::normalizar(
+                $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500,
+            );
+
+            // Solo se vuelve a una URL del propio sitio y que no sea otra página de error.
+            $anterior = url()->previous(url('/'));
+            $volver = Str::startsWith($anterior, $request->getSchemeAndHttpHost())
+                && ! Str::contains($anterior, '/error/')
+                ? $anterior
+                : url('/');
+
+            $datos = ['volver' => $volver];
+
+            if ($codigo >= 500) {
+                // El mensaje real solo va al log; a la persona se le muestra una referencia.
+                $referencia = Str::upper(Str::random(8));
+
+                Log::error("Error {$codigo} [{$referencia}] ".$e::class.': '.$e->getMessage(), [
+                    'url' => $request->fullUrl(),
+                    'exception' => $e,
+                ]);
+
+                $datos['referencia'] = $referencia;
+            } elseif ($codigo === 403
+                && $e->getMessage() !== ''
+                && $e->getMessage() !== 'This action is unauthorized.') {
+                // Mensaje en español de las reglas de los Services (AuthorizationException).
+                $datos['mensaje_error'] = $e->getMessage();
+            }
+
+            return redirect()->route('error', $codigo)->with($datos);
+        });
     })->create();
