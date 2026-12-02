@@ -56,6 +56,15 @@ return [
 
     'solicitud_descripcion_max' => 250,
 
+    // UPZ de la localidad de Chapinero. t_solicitud.upz debe ser una de estas (obligatoria).
+    'upz_chapinero' => [
+        'El Refugio',
+        'San Isidro-Patios',
+        'Pardo Rubio',
+        'Chicó Lago',
+        'Chapinero',
+    ],
+
     // Plazo máximo de un trámite (horas desde fecha_creacion).
     'tramite_plazo_horas' => 36,
 
@@ -76,7 +85,10 @@ return [
 
     // Evidencias (fotos del ciudadano y de la empresa).
     'evidencia_extensiones' => ['jpg', 'png'], // un .jpeg se detecta como jpg
-    'evidencia_max_bytes' => 20 * 1024 * 1024, // 20 MB; se acepta hasta ese tamaño.
+    'evidencia_max_bytes' => 20 * 1024 * 1024, // 20 MB por foto (fotos de la empresa en el trámite).
+    // Fotos del ciudadano: límites para el ACUMULADO de cada solicitud (las ya guardadas + las nuevas).
+    'evidencias_ciudadano_max_fotos' => 3,
+    'evidencias_ciudadano_max_bytes_total' => 20 * 1024 * 1024, // 20 MB en total; se acepta hasta ese tamaño.
     'evidencia_descripcion_max' => 250,
     'evidencia_tipo' => 'imagen',
     'evidencias_disco' => env('NOPAD_EVIDENCIAS_DISCO', 'public'),

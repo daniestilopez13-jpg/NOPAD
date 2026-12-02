@@ -193,9 +193,9 @@ INSERT INTO t_solicitud (
     id_ciudadano, id_residuo, fecha_reporte, direccion, hora_reporte,
     descripcion, upz, fecha_cierre, prioridad, estado_solicitud
 ) VALUES
-    (1, 2, '2026-10-01', 'Calle 60 # 5-10 (ficticia)',    '08:30:00', 'Montón de escombros en la esquina', 'Chapinero Central', '2026-10-02', 'alta',  'cerrada'),
+    (1, 2, '2026-10-01', 'Calle 60 # 5-10 (ficticia)',    '08:30:00', 'Montón de escombros en la esquina', 'Chapinero',         '2026-10-02', 'alta',  'cerrada'),
     (2, 2, '2026-10-03', 'Carrera 13 # 53-20 (ficticia)', '15:10:00', 'Colchón abandonado en el andén',    'El Refugio',        NULL,         'media', 'en_proceso'),
-    (3, 1, '2026-10-06', 'Calle 72 # 9-15 (ficticia)',    '09:00:00', 'Restos de poda sin recoger',        'Chico Lago',        NULL,         'baja',  'pendiente');
+    (3, 1, '2026-10-06', 'Calle 72 # 9-15 (ficticia)',    '09:00:00', 'Restos de poda sin recoger',        'Chicó Lago',        NULL,         'baja',  'pendiente');
 
 INSERT INTO t_tramite (
     id_solicitud, id_empresas, observaciones,

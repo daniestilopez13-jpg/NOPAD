@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -48,6 +49,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 || $request->is('api/*')
                 || $request->routeIs('error')) {
                 return null;
+            }
+
+            // La petición superó post_max_size: PHP descartó todo el cuerpo (textos, token
+            // y fotos) y la sesión todavía no está abierta, así que no se puede usar
+            // withErrors(). Se vuelve al formulario (solo si es del propio sitio) con
+            // ?fotos=pesadas, y la vista muestra el aviso.
+            if ($e instanceof PostTooLargeException) {
+                $referer = (string) $request->headers->get('referer');
+                $formulario = Str::startsWith($referer, $request->getSchemeAndHttpHost().'/')
+                    && ! Str::contains($referer, '/error/')
+                    ? Str::before(Str::before($referer, '#'), '?')
+                    : url('/');
+
+                return redirect()->to($formulario.'?fotos=pesadas');
             }
 
             // Laravel ya convirtió ModelNotFound en 404, AuthorizationException en 403,

@@ -45,6 +45,7 @@ beforeEach(function () {
         'nopad.prioridad_media_horas' => 24,
         'nopad.residuo.ordinarios' => 'Ordinarios',
         'nopad.residuo.especiales' => 'Especiales',
+        'nopad.upz_chapinero' => ['El Refugio', 'San Isidro-Patios', 'Pardo Rubio', 'Chicó Lago', 'Chapinero'],
     ]);
 });
 
@@ -159,14 +160,14 @@ function servicioSolicitudes(
     );
 }
 
-/** Datos de una solicitud nueva de prueba: con espacios y campos opcionales vacíos. */
+/** Datos de una solicitud nueva de prueba: con espacios y la descripción (opcional) vacía. La UPZ es obligatoria. */
 function datosSolicitud(array $cambios = []): array
 {
     return array_merge([
         'id_ciudadano' => 1,
         'id_residuo' => 1,
         'direccion' => ' Calle 1 # 2-3 ',
-        'upz' => '',
+        'upz' => ' Chapinero ',
         'descripcion' => '',
     ], $cambios);
 }
@@ -214,7 +215,7 @@ test('al registrar pone la fecha y la hora del reporte de este momento', functio
 test('al registrar limpia los datos: sin espacios y vacío pasa a NULL', function () {
     $solicitudes = mockSolicitudes();
     crearSolicitudDevuelveLoRecibido($solicitudes, fn (array $d) => $d['direccion'] === 'Calle 1 # 2-3'
-        && $d['upz'] === null
+        && $d['upz'] === 'Chapinero'
         && $d['descripcion'] === null);
 
     servicioSolicitudes($solicitudes)->registrar(datosSolicitud());
@@ -339,12 +340,12 @@ test('actualiza una solicitud pendiente y solo cambia los campos editables', fun
     $solicitudes = mockSolicitudes();
     $solicitudes->shouldReceive('update')->once()
         ->withArgs(fn (int $id, array $d) => $id === 5
-            && $d == ['direccion' => 'Carrera 7 # 8-9', 'upz' => null])   // estado e id_ciudadano se ignoran
+            && $d == ['direccion' => 'Carrera 7 # 8-9', 'upz' => 'Pardo Rubio'])   // estado e id_ciudadano se ignoran
         ->andReturn(new Solicitud);
 
     servicioSolicitudes($solicitudes)->actualizar(5, [
         'direccion' => ' Carrera 7 # 8-9 ',
-        'upz' => '',
+        'upz' => ' Pardo Rubio ',
         'estado_solicitud' => 'cerrada',
         'id_ciudadano' => 3,
     ]);
