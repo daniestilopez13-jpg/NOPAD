@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ErrorController;
+use App\Http\Middleware\VerificarRol;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -12,7 +13,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -20,9 +20,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Permisos por rol: ->middleware('rol:gestor,administrador').
+        $middleware->alias([
+            'rol' => VerificarRol::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Al volver al formulario con errores, las contraseñas no se guardan en la sesión.
+        $exceptions->dontFlash([
+            'contrasena_ciudadano',
+            'contrasena_ciudadano_confirmation',
+        ]);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

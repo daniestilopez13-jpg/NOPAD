@@ -15,14 +15,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Modelo de la tabla `t_ciudadano`. También es el usuario que inicia sesión
  * (guard 'ciudadano'); su rol decide qué puede hacer.
  *
- * @property int         $id_ciudadano
- * @property int         $id_rol
- * @property string      $nombre_ciudadano
- * @property string      $apellido_ciudadano
+ * @property int $id_ciudadano
+ * @property int $id_rol
+ * @property string $nombre_ciudadano
+ * @property string $apellido_ciudadano
  * @property string|null $telefono_ciudadano
- * @property string      $email_ciudadano
- * @property string      $contrasena_ciudadano
- * @property int         $estado_ciudadano     1 = activo, 0 = inactivo.
+ * @property string $email_ciudadano
+ * @property string $contrasena_ciudadano
+ * @property int $estado_ciudadano 1 = activo, 0 = inactivo.
  */
 #[Table(name: 't_ciudadano', key: 'id_ciudadano', timestamps: false)]
 #[Fillable([
@@ -72,5 +72,31 @@ class Ciudadano extends Model implements AuthenticatableContract
     public function solicitudes(): HasMany
     {
         return $this->hasMany(Solicitud::class, 'id_ciudadano', 'id_ciudadano');
+    }
+
+    /**
+     * true si el ciudadano tiene alguno de los roles indicados.
+     * Compara con los ids de config/nopad.php, sin consultar t_rol.
+     *
+     * @param  string  ...$roles  ciudadano, gestor, administrador u operativo.
+     */
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->nombreRol(), $roles, true);
+    }
+
+    /**
+     * Nombre del rol (ciudadano, gestor, administrador u operativo),
+     * o null si id_rol no es ninguno de los cuatro.
+     */
+    public function nombreRol(): ?string
+    {
+        foreach (['ciudadano', 'gestor', 'administrador', 'operativo'] as $rol) {
+            if ((int) $this->id_rol === config("nopad.rol_{$rol}_id")) {
+                return $rol;
+            }
+        }
+
+        return null;
     }
 }

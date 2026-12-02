@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Ciudadano;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +48,24 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Ciudadano en memoria (no se guarda en la base de datos) con el rol indicado,
+ * para abrir sesión en las pruebas HTTP con actingAs($ciudadano, 'ciudadano').
+ *
+ * @param  string  $rol  ciudadano, gestor, administrador u operativo.
+ */
+function ciudadanoConRol(string $rol = 'ciudadano'): Ciudadano
+{
+    $ciudadano = new Ciudadano([
+        'id_rol' => config("nopad.rol_{$rol}_id"),
+        'nombre_ciudadano' => 'Ana',
+        'apellido_ciudadano' => 'Prueba',
+        'email_ciudadano' => 'ana.prueba@example.test',
+        'estado_ciudadano' => config('nopad.estado_activo'),
+    ]);
+    $ciudadano->id_ciudadano = 99;
+
+    return $ciudadano;
 }
