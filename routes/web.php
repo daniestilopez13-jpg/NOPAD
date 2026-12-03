@@ -1,10 +1,45 @@
 <?php
 
 use App\Http\Controllers\ErrorController;
+use App\Http\Controllers\EvidenciaCiudadanoController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PanelController;
+use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\SolicitudController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// Solo sin sesión abierta. Con sesión, guest:ciudadano manda al panel.
+Route::middleware('guest:ciudadano')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('/registro', [RegistroController::class, 'create'])->name('registro.create');
+    Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store');
+});
+
+// Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login.
+Route::middleware('auth:ciudadano')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/panel', [PanelController::class, 'index'])->name('panel');
+
+    // Solicitudes del ciudadano (cada uno solo ve y maneja las suyas).
+    Route::middleware('rol:ciudadano')->prefix('solicitudes')->name('solicitudes.')->group(function () {
+        Route::get('/', [SolicitudController::class, 'index'])->name('index');
+        Route::get('/crear', [SolicitudController::class, 'create'])->name('create');
+        Route::post('/', [SolicitudController::class, 'store'])->name('store');
+        Route::get('/{id}', [SolicitudController::class, 'show'])->whereNumber('id')->name('show');
+        Route::get('/{id}/editar', [SolicitudController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [SolicitudController::class, 'update'])->whereNumber('id')->name('update');
+        Route::delete('/{id}', [SolicitudController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        Route::post('/{id}/evidencias', [EvidenciaCiudadanoController::class, 'store'])
+            ->whereNumber('id')
+            ->name('evidencias.store');
+    });
 });
 
 // Página de errores: aquí llegan las excepciones (ver bootstrap/app.php).

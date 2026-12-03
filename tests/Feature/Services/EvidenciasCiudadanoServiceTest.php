@@ -35,7 +35,6 @@ use Mockery\MockInterface;
 
 // Arranca Laravel en cada prueba (config(), DB, modelos...).
 
-
 beforeEach(function () {
     Carbon::setTestNow('2026-11-28 12:00:00');
     Storage::fake('public');
@@ -45,6 +44,8 @@ beforeEach(function () {
         'nopad.evidencias_ciudadano_dir' => 'evidencias/ciudadano',
         'nopad.evidencia_extensiones' => ['jpg', 'png'],
         'nopad.evidencia_max_bytes' => 20 * 1024 * 1024,
+        'nopad.evidencias_ciudadano_max_fotos' => 3,
+        'nopad.evidencias_ciudadano_max_bytes_total' => 20 * 1024 * 1024,
         'nopad.evidencia_tipo' => 'imagen',
     ]);
 });
@@ -64,10 +65,16 @@ function solicitudEvidencia(): Solicitud
     ]);
 }
 
-/** Repositorio de evidencias simulado (sin respuestas por defecto: cada prueba define la suya). */
+/**
+ * Repositorio de evidencias simulado. Por defecto la solicitud no tiene fotos
+ * guardadas (porSolicitud vacío); create() lo define cada prueba.
+ */
 function mockEvidenciasCiudadano(): EvidenciasCiudadanoRepositoryInterface&MockInterface
 {
-    return Mockery::mock(EvidenciasCiudadanoRepositoryInterface::class);
+    $evidencias = Mockery::mock(EvidenciasCiudadanoRepositoryInterface::class);
+    $evidencias->shouldReceive('porSolicitud')->andReturn(new Collection)->byDefault();
+
+    return $evidencias;
 }
 
 /** Repositorio de solicitudes simulado. Por defecto: find(5) devuelve la solicitud del ciudadano 1. */
@@ -176,7 +183,7 @@ test('rechaza una foto de 20481 KB (un poco más de 20 MB)', function () {
 
     $errores = erroresEvidenciaCiudadano(fn () => servicioEvidenciasCiudadano($evidencias)->agregar(5, 1, $foto));
 
-    expect($errores)->toBe(['archivo' => ['La foto no puede pesar más de 20 MB.']]);
+    expect($errores)->toBe(['archivo' => ['Las fotos de una solicitud no pueden pesar más de 20 MB en total.']]);
     expect(Storage::disk('public')->allFiles())->toBeEmpty();
 });
 

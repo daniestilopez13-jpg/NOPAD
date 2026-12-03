@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
  *
  *   - Una solicitud nueva queda 'pendiente' y con prioridad 'media'.
  *   - Debe elegir uno de los dos tipos de residuo; descripción máx. 250.
+ *   - La UPZ es obligatoria y debe ser una de las UPZ de Chapinero (config/nopad.php).
+ *   - El ciudadano solo ve y edita sus propias solicitudes.
  *   - La prioridad se recalcula según las horas desde su creación.
  *   - Solo el gestor la cierra, y solo si el trámite está finalizado.
  *   - No se borra: se cancela (solo si sigue pendiente).
@@ -33,7 +35,7 @@ class SolicitudService
      *
      * @var array<int, string>
      */
-    private const OPCIONALES = ['upz', 'descripcion'];
+    private const OPCIONALES = ['descripcion'];
 
     /**
      * Únicas columnas que se pueden cambiar al actualizar.
@@ -58,6 +60,41 @@ class SolicitudService
     {
         return $this->solicitudes->findDetalle($idSolicitud)
             ?? throw (new ModelNotFoundException)->setModel(Solicitud::class, [$idSolicitud]);
+    }
+
+    /**
+     * Una solicitud con su detalle, solo si pertenece al ciudadano indicado.
+     *
+     * @throws ModelNotFoundException Si no existe (404).
+     * @throws AuthorizationException Si es de otro ciudadano (403).
+     */
+    public function obtenerDelCiudadano(int $idSolicitud, int $idCiudadano): Solicitud
+    {
+        $solicitud = $this->obtener($idSolicitud);
+
+        $this->exigirDueno($solicitud, $idCiudadano, 'ver');
+
+        return $solicitud;
+    }
+
+    /**
+     * Actualiza una solicitud, solo si pertenece al ciudadano indicado.
+     * Las demás reglas son las de actualizar() (solo pendiente, campos editables).
+     *
+     * @param  array<string, mixed>  $datos
+     *
+     * @throws ModelNotFoundException Si no existe (404).
+     * @throws AuthorizationException Si es de otro ciudadano (403).
+     * @throws ValidationException Si ya no está pendiente o los datos no son válidos.
+     */
+    public function actualizarDelCiudadano(int $idSolicitud, int $idCiudadano, array $datos): Solicitud
+    {
+        $solicitud = $this->solicitudes->find($idSolicitud)
+            ?? throw (new ModelNotFoundException)->setModel(Solicitud::class, [$idSolicitud]);
+
+        $this->exigirDueno($solicitud, $idCiudadano, 'modificar');
+
+        return $this->actualizar($idSolicitud, $datos);
     }
 
     /**
@@ -108,7 +145,7 @@ class SolicitudService
      * @param  array<string, mixed>  $datos
      *
      * @throws ModelNotFoundException Si la solicitud no existe.
-     * @throws ValidationException    Si ya no está pendiente o los datos no son válidos.
+     * @throws ValidationException Si ya no está pendiente o los datos no son válidos.
      */
     public function actualizar(int $idSolicitud, array $datos): Solicitud
     {
@@ -130,7 +167,7 @@ class SolicitudService
      *
      * @throws ModelNotFoundException Si la solicitud no existe.
      * @throws AuthorizationException Si quien actúa no es el dueño ni un gestor.
-     * @throws ValidationException    Si ya no está pendiente.
+     * @throws ValidationException Si ya no está pendiente.
      */
     public function cancelar(int $idSolicitud, int $idActor): Solicitud
     {
@@ -157,7 +194,7 @@ class SolicitudService
      *
      * @throws AuthorizationException Si quien actúa no es un gestor activo.
      * @throws ModelNotFoundException Si la solicitud no existe.
-     * @throws ValidationException    Si no está atendida o el trámite no está finalizado.
+     * @throws ValidationException Si no está atendida o el trámite no está finalizado.
      */
     public function cerrar(int $idSolicitud, int $idGestor): Solicitud
     {
@@ -276,6 +313,14 @@ class SolicitudService
             }
         }
 
+        if ($esNueva || array_key_exists('upz', $datos)) {
+            if (empty($datos['upz'])) {
+                $errores['upz'] = 'Debes elegir una UPZ.';
+            } elseif (! in_array($datos['upz'], config('nopad.upz_chapinero'), true)) {
+                $errores['upz'] = 'La UPZ seleccionada no es una UPZ de Chapinero.';
+            }
+        }
+
         if (isset($datos['descripcion'])
             && mb_strlen($datos['descripcion']) > config('nopad.solicitud_descripcion_max')) {
             $errores['descripcion'] = 'La descripción no puede superar '
@@ -299,6 +344,14 @@ class SolicitudService
             throw ValidationException::withMessages([
                 'estado_solicitud' => "Solo se puede {$accion} una solicitud pendiente.",
             ]);
+        }
+    }
+
+    /** @throws AuthorizationException */
+    private function exigirDueno(Solicitud $solicitud, int $idCiudadano, string $accion): void
+    {
+        if ((int) $solicitud->id_ciudadano !== $idCiudadano) {
+            throw new AuthorizationException("No tienes permiso para {$accion} esta solicitud.");
         }
     }
 
