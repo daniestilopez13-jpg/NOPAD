@@ -101,6 +101,25 @@
             </div>
         @endif
 
+        @if ($ultimoTramite)
+            <h2>Fotos de la empresa (trámite #{{ $ultimoTramite->id_tramite }})</h2>
+
+            @if ($fotosEmpresa->isEmpty())
+                <p>La empresa aún no ha subido fotos.</p>
+            @else
+                <ul class="fotos">
+                    @foreach ($fotosEmpresa as $foto)
+                        <li>
+                            <a href="{{ $disco->url($foto->ruta_archivo) }}" target="_blank" rel="noopener">
+                                <img src="{{ $disco->url($foto->ruta_archivo) }}"
+                                     alt="{{ $foto->descripcion ?? 'Foto de la empresa del '.$foto->fecha_evidencia?->format('d/m/Y') }}">
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        @endif
+
         {{-- Pendiente: asignar a una empresa o cancelar. --}}
         @if ($pendiente)
             <h2>Asignar a una empresa</h2>

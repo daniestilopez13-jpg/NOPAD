@@ -44,11 +44,14 @@ class GestionSolicitudController extends Controller
      * GET /gestion/solicitudes/{id}
      *
      * Las empresas solo se buscan cuando hay algo que asignar (solicitud
-     * pendiente) o reasignar (trámite vigente).
+     * pendiente) o reasignar (trámite vigente). Las fotos de la empresa son
+     * las del último trámite y solo las ve el gestor (antes de cerrar).
      */
     public function show(int $id): View
     {
         $solicitud = $this->solicitudService->obtener($id);
+
+        $ultimoTramite = $solicitud->tramites->sortByDesc('fecha_creacion')->first();
 
         $tramiteVigente = $solicitud->tramites
             ->whereIn('estado_tramite', [
@@ -63,6 +66,10 @@ class GestionSolicitudController extends Controller
         return view('gestion.show', [
             'solicitud' => $solicitud,
             'tramiteVigente' => $tramiteVigente,
+            'ultimoTramite' => $ultimoTramite,
+            'fotosEmpresa' => $ultimoTramite !== null
+                ? $this->tramiteService->obtener((int) $ultimoTramite->id_tramite)->evidencias
+                : new Collection,
             'empresas' => ($pendiente || $tramiteVigente !== null)
                 ? $this->tramiteService->empresasDisponibles($id)
                 : new Collection,

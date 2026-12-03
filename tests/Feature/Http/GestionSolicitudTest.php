@@ -15,6 +15,7 @@
 
 use App\Models\Ciudadano;
 use App\Models\EmpresaRecolectora;
+use App\Models\EvidenciasTramite;
 use App\Models\Residuo;
 use App\Models\Solicitud;
 use App\Models\Tramite;
@@ -79,6 +80,7 @@ function tramiteGestion(string $estado = 'asignado', ?EmpresaRecolectora $empres
         'estado_tramite' => $estado,
     ]);
     $tramite->setRelation('empresa', $empresa);
+    $tramite->setRelation('evidencias', new Collection);
 
     return $tramite;
 }
@@ -197,6 +199,7 @@ test('una solicitud en proceso muestra el trámite vigente y el formulario para 
             empresaGestion(1, 'PromoAmbiental'),
             empresaGestion(3, 'Recicla Chapinero'),
         ]));
+        $mock->shouldReceive('obtener')->with(7)->andReturn(tramiteGestion('en_ejecucion'));
     });
 
     $respuesta = $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
@@ -221,6 +224,7 @@ test('una solicitud atendida muestra el botón para cerrar y no busca empresas',
     });
     $this->mock(TramiteService::class, function (MockInterface $mock) {
         $mock->shouldNotReceive('empresasDisponibles');
+        $mock->shouldReceive('obtener')->with(7)->andReturn(tramiteGestion('finalizado'));
     });
 
     $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
@@ -232,6 +236,64 @@ test('una solicitud atendida muestra el botón para cerrar y no busca empresas',
         ->assertSee('finalizado')
         ->assertDontSee('Reasignar')
         ->assertDontSee('Asignar a una empresa');
+});
+
+test('el gestor ve las fotos que subió la empresa en el último trámite', function () {
+    $conFotos = tramiteGestion('finalizado');
+    $conFotos->setRelation('evidencias', new Collection([
+        (new EvidenciasTramite)->forceFill([
+            'id_tramite' => 7,
+            'ruta_archivo' => 'evidencias/tramite/recogida.jpg',
+            'fecha_evidencia' => '2026-12-02',
+            'descripcion' => 'Esquina limpia',
+        ]),
+    ]));
+
+    $this->mock(SolicitudService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('obtener')->with(5)
+            ->andReturn(solicitudGestion(['estado_solicitud' => 'atendida'], [tramiteGestion('finalizado')]));
+    });
+    $this->mock(TramiteService::class, function (MockInterface $mock) use ($conFotos) {
+        $mock->shouldReceive('obtener')->once()->with(7)->andReturn($conFotos);
+    });
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('gestion.solicitudes.show', 5))
+        ->assertOk()
+        ->assertSee('Fotos de la empresa (trámite #7)')
+        ->assertSee('evidencias/tramite/recogida.jpg')
+        ->assertSee('alt="Esquina limpia"', false);
+});
+
+test('sin trámite no busca fotos de la empresa', function () {
+    $this->mock(SolicitudService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('obtener')->with(5)->andReturn(solicitudGestion());
+    });
+    $this->mock(TramiteService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('empresasDisponibles')->andReturn(new Collection);
+        $mock->shouldNotReceive('obtener');
+    });
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('gestion.solicitudes.show', 5))
+        ->assertOk()
+        ->assertDontSee('Fotos de la empresa');
+});
+
+test('con trámite pero sin fotos de la empresa lo dice', function () {
+    $this->mock(SolicitudService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('obtener')->with(5)
+            ->andReturn(solicitudGestion(['estado_solicitud' => 'en_proceso'], [tramiteGestion()]));
+    });
+    $this->mock(TramiteService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('empresasDisponibles')->andReturn(new Collection);
+        $mock->shouldReceive('obtener')->with(7)->andReturn(tramiteGestion());
+    });
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('gestion.solicitudes.show', 5))
+        ->assertOk()
+        ->assertSee('La empresa aún no ha subido fotos.');
 });
 
 test('el detalle de una solicitud que no existe lleva a 404', function () {
