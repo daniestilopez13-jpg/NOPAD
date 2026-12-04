@@ -169,6 +169,41 @@
         .etiqueta.cerrada, .etiqueta.cancelada { background: #eeeeee; color: #555555; }
         .etiqueta.alta { background: var(--peligro-suave); color: var(--peligro-hover); }
 
+        /* Página de inicio (welcome) */
+        .portada {
+            padding: 40px 24px;
+            background: var(--verde-oscuro);
+            color: var(--blanco);
+            border-radius: var(--radio);
+        }
+        .portada h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; }
+        .portada p { max-width: 640px; margin: 0 0 20px; font-size: 18px; color: #d6e8d8; }
+        .portada .acciones { margin-top: 0; }
+        .portada .boton.secundario { background: transparent; color: var(--blanco); border-color: var(--blanco); }
+        .portada .boton.secundario:hover { background: rgba(255, 255, 255, 0.12); }
+        .seccion { margin-top: 24px; }
+        .seccion h2 { margin-top: 0; }
+        .pasos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+        .pasos li { position: relative; padding: 16px 16px 16px 56px; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); }
+        .pasos li::before {
+            counter-increment: paso;
+            content: counter(paso);
+            position: absolute;
+            left: 16px;
+            top: 14px;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--blanco);
+            background: var(--verde);
+            border-radius: 50%;
+        }
+        .pasos strong { display: block; margin-bottom: 4px; }
+        .pasos span { color: var(--texto-suave); font-size: 14px; }
+        .pie-pagina { margin: 32px 0 8px; text-align: center; font-size: 14px; color: var(--texto-suave); }
+
         dl.detalle { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
         dl.detalle dt { font-weight: bold; }
         dl.detalle dd { margin: 0; overflow-wrap: anywhere; }
@@ -178,6 +213,9 @@
         @media (max-width: 560px) {
             .contenido { margin: 16px auto; }
             .tarjeta { padding: 16px; }
+            .portada { padding: 28px 16px; }
+            .portada h1 { font-size: 24px; }
+            .portada p { font-size: 16px; }
             dl.detalle { grid-template-columns: 1fr; gap: 2px; }
             dl.detalle dd { margin-bottom: 8px; }
 
