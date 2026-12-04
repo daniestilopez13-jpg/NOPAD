@@ -12,7 +12,7 @@
             @switch($rol)
                 @case('ciudadano')
                     <li><a href="{{ route('solicitudes.index') }}">Mis solicitudes</a>: crear, editar, cancelar y adjuntar fotos</li>
-                    <li>Calificar el servicio de una solicitud atendida</li>
+                    <li><a href="{{ route('solicitudes.index') }}">Calificar el servicio</a> de una solicitud cerrada</li>
                     <li>Mis datos</li>
                     @break
 
