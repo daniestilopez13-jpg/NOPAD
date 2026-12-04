@@ -45,7 +45,7 @@
             <p class="alerta error">{{ $message }}</p>
         @enderror
 
-        <form method="POST" action="{{ route('solicitudes.calificacion.store', $solicitud->id_solicitud) }}">
+        <form method="POST" action="{{ route('solicitudes.calificacion.store', $solicitud->id_solicitud) }}" novalidate>
             @csrf
 
             <fieldset class="puntuacion">
