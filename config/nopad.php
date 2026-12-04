@@ -68,6 +68,11 @@ return [
     // Plazo máximo de un trámite (horas desde fecha_creacion).
     'tramite_plazo_horas' => 36,
 
+    // Reporte de solicitudes (gestor y administrador): rango máximo entre
+    // las dos fechas, contando ambas, y filas por página en la pantalla.
+    'reporte_max_dias' => 366,
+    'reporte_por_pagina' => 20,
+
     // t_calificacion_servicio
     'calificacion_min' => 1,
     'calificacion_max' => 5,
