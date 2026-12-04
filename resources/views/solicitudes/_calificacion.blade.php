@@ -16,14 +16,6 @@
 @endphp
 
 @if ($cerrada)
-    <style>
-        .puntuacion { margin: 0 0 14px; padding: 0; border: 0; }
-        .puntuacion legend { padding: 0; margin-bottom: 6px; font-weight: bold; }
-        .puntuacion .opciones { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-        .puntuacion label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-        .estrellas { color: #b26a00; letter-spacing: 2px; font-size: 20px; }
-    </style>
-
     <h2>Calificación del servicio</h2>
 
     @if ($calificacion)

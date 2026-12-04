@@ -20,6 +20,7 @@
             --peligro: #c62828;
             --peligro-hover: #a11f1f;
             --peligro-suave: #fdecea;
+            --estrella: #b26a00;
             --blanco: #ffffff;
             --radio: 8px;
         }
@@ -209,6 +210,11 @@
         dl.detalle dd { margin: 0; overflow-wrap: anywhere; }
         .fotos { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
         .fotos img { display: block; width: 160px; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid var(--borde); }
+        .puntuacion { margin: 0 0 14px; padding: 0; border: 0; }
+        .puntuacion legend { padding: 0; margin-bottom: 6px; font-weight: bold; }
+        .puntuacion .opciones { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+        .puntuacion label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .estrellas { color: var(--estrella); letter-spacing: 2px; font-size: 20px; }
 
         @media (max-width: 560px) {
             .contenido { margin: 16px auto; }
