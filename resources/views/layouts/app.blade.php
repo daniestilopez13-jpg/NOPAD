@@ -5,40 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo', 'Inicio') | NOPAD</title>
     <style>
+        /* Colores de NOPAD. El verde oscuro viene del logo; el verde es el de botones y enlaces. */
+        :root {
+            --verde: #2e7d32;
+            --verde-hover: #256528;
+            --verde-oscuro: #0f2a1c;
+            --suave: #e3f2e4;
+            --fondo: #eef6ee;
+            --texto: #1f2d1f;
+            --texto-suave: #5b6b5b;
+            --borde: #dfe8df;
+            --borde-campo: #a9b9a9;
+            --encabezado-tabla: #f3f8f3;
+            --peligro: #c62828;
+            --peligro-hover: #a11f1f;
+            --peligro-suave: #fdecea;
+            --blanco: #ffffff;
+            --radio: 8px;
+        }
+
         * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
-            background: #eef6ee;
-            color: #1f2d1f;
+            background: var(--fondo);
+            color: var(--texto);
+            line-height: 1.4;
         }
+        a { color: var(--verde); }
+        a:focus-visible, button:focus-visible, .boton:focus-visible {
+            outline: 3px solid #f9a825;
+            outline-offset: 2px;
+        }
+
+        /* Barra superior */
         .barra {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 8px 16px;
             padding: 12px 16px;
-            background: #2e7d32;
-            color: #ffffff;
+            background: var(--verde-oscuro);
+            color: var(--blanco);
         }
-        .barra a { color: #ffffff; text-decoration: none; }
-        .marca { font-size: 20px; font-weight: bold; }
-        .sesion { display: flex; align-items: center; gap: 12px; }
+        .barra a { color: var(--blanco); text-decoration: none; }
+        .marca { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        .sesion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
         .sesion form { margin: 0; }
-        .contenido { max-width: 880px; margin: 24px auto; padding: 0 16px; }
+        .sesion .rol { color: #b9d8bd; font-size: 14px; }
+        .sesion a:not(.boton):hover { text-decoration: underline; }
+
+        /* Contenido y tarjetas */
+        .contenido { max-width: 960px; margin: 24px auto; padding: 0 16px; }
         .tarjeta {
             padding: 24px;
-            background: #ffffff;
-            border-radius: 8px;
+            background: var(--blanco);
+            border-radius: var(--radio);
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
         .tarjeta.angosta { max-width: 440px; margin: 0 auto; }
         h1 { margin: 0 0 16px; font-size: 24px; }
+        h2 { margin: 24px 0 12px; font-size: 19px; }
+        .resumen { margin: 0 0 12px; color: var(--texto-suave); }
+
+        /* Avisos */
         .alerta { margin: 0 0 16px; padding: 12px 16px; border-radius: 4px; }
-        .alerta.exito { background: #e3f2e4; border-left: 4px solid #2e7d32; }
-        .alerta.error { background: #fdecea; border-left: 4px solid #c62828; }
+        .alerta.exito { background: var(--suave); border-left: 4px solid var(--verde); }
+        .alerta.error { background: var(--peligro-suave); border-left: 4px solid var(--peligro); }
         .alerta ul { margin: 0; padding-left: 18px; }
+
+        /* Formularios */
         .campo { margin-bottom: 14px; }
         .campo label { display: block; margin-bottom: 4px; font-weight: bold; }
         .campo input, .campo select, .campo textarea {
@@ -46,71 +83,137 @@
             padding: 10px;
             font-size: 16px;
             font-family: inherit;
-            background: #ffffff;
-            border: 1px solid #a9b9a9;
+            background: var(--blanco);
+            border: 1px solid var(--borde-campo);
             border-radius: 4px;
         }
         .campo textarea { min-height: 90px; resize: vertical; }
-        .campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid #2e7d32; border-color: #2e7d32; }
-        .campo .ayuda { margin: 4px 0 0; font-size: 13px; color: #5b6b5b; }
-        .campo .error { margin: 4px 0 0; font-size: 14px; color: #c62828; }
+        .campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid var(--verde); border-color: var(--verde); }
+        .campo .ayuda { margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
+        .campo .error { margin: 4px 0 0; font-size: 14px; color: var(--peligro); }
+
+        /* Botones */
         .boton {
             display: inline-block;
             padding: 10px 24px;
             font-size: 16px;
-            background: #2e7d32;
-            color: #ffffff;
-            border: 0;
+            font-family: inherit;
+            background: var(--verde);
+            color: var(--blanco);
+            border: 1px solid var(--verde);
             border-radius: 4px;
             text-decoration: none;
             cursor: pointer;
         }
-        .boton:hover { background: #256528; }
-        .boton.claro { background: #ffffff; color: #2e7d32; }
-        .boton.claro:hover { background: #e3f2e4; }
-        .boton.peligro { background: #c62828; }
-        .boton.peligro:hover { background: #a11f1f; }
-        .boton.secundario { background: #ffffff; color: #2e7d32; border: 1px solid #2e7d32; }
-        .boton.secundario:hover { background: #e3f2e4; }
+        .boton:hover { background: var(--verde-hover); border-color: var(--verde-hover); }
+        .boton.claro { background: var(--blanco); color: var(--verde); border-color: var(--blanco); }
+        .boton.claro:hover { background: var(--suave); }
+        .boton.peligro { background: var(--peligro); border-color: var(--peligro); }
+        .boton.peligro:hover { background: var(--peligro-hover); }
+        .boton.secundario { background: var(--blanco); color: var(--verde); border-color: var(--verde); }
+        .boton.secundario:hover { background: var(--suave); }
+        .boton.pequeno { padding: 6px 14px; font-size: 14px; }
+
         .pie { margin: 16px 0 0; text-align: center; }
-        .pie a { color: #2e7d32; }
         .encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
         .encabezado h1 { margin: 0; }
         .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
         .acciones form { margin: 0; }
+
+        /* Pestañas (filtros por estado). La activa lleva aria-current="page". */
+        .pestanas { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; padding: 0; border-bottom: 2px solid var(--borde); list-style: none; }
+        .pestana {
+            display: block;
+            padding: 8px 14px;
+            color: var(--texto-suave);
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        .pestana:hover { color: var(--verde); background: var(--encabezado-tabla); }
+        .pestana[aria-current="page"] { color: var(--verde); font-weight: bold; border-bottom-color: var(--verde); }
+
+        /* Tarjetas de acción (panel). Las que aún no existen van sin enlace. */
+        .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+        .tarjeta-accion {
+            display: block;
+            height: 100%;
+            padding: 16px;
+            background: var(--blanco);
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            border-left: 4px solid var(--verde);
+            border-radius: var(--radio);
+            text-decoration: none;
+        }
+        a.tarjeta-accion:hover { border-color: var(--verde); background: var(--encabezado-tabla); }
+        .tarjeta-accion strong { display: block; margin-bottom: 4px; color: var(--verde); font-size: 17px; }
+        .tarjeta-accion span { color: var(--texto-suave); font-size: 14px; }
+        .tarjeta-accion.proximamente { border-left-color: var(--borde-campo); background: #f7f9f7; }
+        .tarjeta-accion.proximamente strong { color: var(--texto-suave); }
+        .tarjeta-accion em { display: inline-block; margin-top: 8px; padding: 2px 8px; font-size: 12px; font-style: normal; background: #eeeeee; border-radius: 12px; }
+
+        /* Tablas */
         .tabla-contenedor { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #dfe8df; }
-        th { background: #f3f8f3; }
-        td a { color: #2e7d32; }
-        .etiqueta { display: inline-block; padding: 2px 8px; font-size: 13px; border-radius: 12px; background: #e3f2e4; }
-        .etiqueta.cancelada { background: #eeeeee; color: #555555; }
-        .etiqueta.alta { background: #fdecea; color: #a11f1f; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--borde); }
+        th { background: var(--encabezado-tabla); }
+        td a { color: var(--verde); }
+
+        /* Etiquetas de estado y prioridad */
+        .etiqueta { display: inline-block; padding: 2px 8px; font-size: 13px; border-radius: 12px; background: var(--suave); white-space: nowrap; }
+        .etiqueta.pendiente { background: #fff4d6; color: #7a5600; }
+        .etiqueta.en_proceso { background: #dcecfb; color: #134a7c; }
+        .etiqueta.cerrada, .etiqueta.cancelada { background: #eeeeee; color: #555555; }
+        .etiqueta.alta { background: var(--peligro-suave); color: var(--peligro-hover); }
+
         dl.detalle { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
         dl.detalle dt { font-weight: bold; }
         dl.detalle dd { margin: 0; overflow-wrap: anywhere; }
         .fotos { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
-        .fotos img { display: block; width: 160px; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid #dfe8df; }
-        h2 { margin: 24px 0 12px; font-size: 19px; }
+        .fotos img { display: block; width: 160px; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid var(--borde); }
+
         @media (max-width: 560px) {
+            .contenido { margin: 16px auto; }
+            .tarjeta { padding: 16px; }
             dl.detalle { grid-template-columns: 1fr; gap: 2px; }
             dl.detalle dd { margin-bottom: 8px; }
+
+            /* En el celular, cada fila de una tabla .tabla-responsiva se ve como una
+               tarjeta y cada celda muestra su título (atributo data-label). */
+            .tabla-responsiva thead { display: none; }
+            .tabla-responsiva tr { display: block; margin-bottom: 12px; border: 1px solid var(--borde); border-radius: var(--radio); }
+            .tabla-responsiva td { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+            .tabla-responsiva td::before { content: attr(data-label); font-weight: bold; text-align: left; }
+            .tabla-responsiva td:last-child { border-bottom: 0; }
         }
     </style>
 </head>
 <body>
     <header class="barra">
-        <a class="marca" href="{{ auth('ciudadano')->check() ? route('panel') : route('login') }}">NOPAD</a>
+        <a class="marca" href="{{ auth('ciudadano')->check() ? route('panel') : url('/') }}">NOPAD</a>
 
-        @auth('ciudadano')
-            <div class="sesion">
-                <span>{{ auth('ciudadano')->user()->nombre_ciudadano }}</span>
+        <nav class="sesion" aria-label="Cuenta">
+            @auth('ciudadano')
+                <span>
+                    {{ auth('ciudadano')->user()->nombre_ciudadano }}
+                    @if (auth('ciudadano')->user()->nombreRol())
+                        <span class="rol">· {{ auth('ciudadano')->user()->nombreRol() }}</span>
+                    @endif
+                </span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="boton claro">Cerrar sesión</button>
+                    <button type="submit" class="boton claro pequeno">Cerrar sesión</button>
                 </form>
-            </div>
-        @endauth
+            @else
+                @unless (request()->routeIs('login'))
+                    <a href="{{ route('login') }}">Iniciar sesión</a>
+                @endunless
+                @unless (request()->routeIs('registro.create'))
+                    <a href="{{ route('registro.create') }}" class="boton claro pequeno">Registrarme</a>
+                @endunless
+            @endauth
+        </nav>
     </header>
 
     <main class="contenido">
