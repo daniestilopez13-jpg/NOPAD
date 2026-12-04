@@ -11,6 +11,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -105,8 +106,9 @@ class EvidenciasCiudadanoService
     }
 
     /**
-     * Escribe los archivos y registra las evidencias. Si algo falla, borra
-     * los archivos que alcanzó a escribir en esta llamada y relanza el error.
+     * Escribe los archivos y registra las evidencias dentro de una transacción.
+     * Si algo falla, la transacción deshace las filas ya insertadas, se borran
+     * los archivos que alcanzó a escribir en esta llamada y se relanza el error.
      *
      * @param  array<int, UploadedFile>  $archivos
      * @return Collection<int, EvidenciasCiudadano>
@@ -115,28 +117,31 @@ class EvidenciasCiudadanoService
     {
         $disco = config('nopad.evidencias_disco');
         $rutas = [];
-        $guardadas = new Collection;
 
         try {
-            foreach ($archivos as $archivo) {
-                $ruta = $archivo->store(config('nopad.evidencias_ciudadano_dir'), $disco);
-                $rutas[] = $ruta;
+            return DB::transaction(function () use ($idSolicitud, $archivos, $fecha, $disco, &$rutas): Collection {
+                $guardadas = new Collection;
 
-                $guardadas->push($this->evidencias->create([
-                    'id_solicitud' => $idSolicitud,
-                    'tipo_archivo' => config('nopad.evidencia_tipo'),
-                    'fecha_evidencia' => $fecha->toDateString(),
-                    'ruta_archivo' => $ruta,
-                ]));
-            }
+                foreach ($archivos as $archivo) {
+                    $ruta = $archivo->store(config('nopad.evidencias_ciudadano_dir'), $disco);
+                    $rutas[] = $ruta;
+
+                    $guardadas->push($this->evidencias->create([
+                        'id_solicitud' => $idSolicitud,
+                        'tipo_archivo' => config('nopad.evidencia_tipo'),
+                        'fecha_evidencia' => $fecha->toDateString(),
+                        'ruta_archivo' => $ruta,
+                    ]));
+                }
+
+                return $guardadas;
+            });
         } catch (Throwable $e) {
-            // No deja archivos huérfanos en el disco.
+            // Ni filas (las deshizo la transacción) ni archivos huérfanos en el disco.
             Storage::disk($disco)->delete(array_filter($rutas));
 
             throw $e;
         }
-
-        return $guardadas;
     }
 
     /**
