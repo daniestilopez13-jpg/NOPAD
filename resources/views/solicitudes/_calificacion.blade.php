@@ -8,7 +8,7 @@
 --}}
 @php
     $cerrada = $solicitud->estado_solicitud === config('nopad.estado_solicitud.cerrada');
-    $calificacion = $solicitud->calificacion;
+    $calificacion = $cerrada ? $solicitud->calificacion : null;
     $minimo = (int) config('nopad.calificacion_min');
     $maximo = (int) config('nopad.calificacion_max');
     $maxComentario = config('nopad.calificacion_comentario_max');
