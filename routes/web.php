@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\EvidenciaCiudadanoController;
+use App\Http\Controllers\GestionSolicitudController;
+use App\Http\Controllers\GestionTramiteController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
@@ -39,6 +41,27 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::post('/{id}/evidencias', [EvidenciaCiudadanoController::class, 'store'])
             ->whereNumber('id')
             ->name('evidencias.store');
+    });
+
+    // Bandeja del gestor: solicitudes de todos los ciudadanos y sus trámites.
+    Route::middleware('rol:gestor')->prefix('gestion')->name('gestion.')->group(function () {
+        Route::get('/solicitudes', [GestionSolicitudController::class, 'index'])->name('solicitudes.index');
+        Route::get('/solicitudes/{id}', [GestionSolicitudController::class, 'show'])
+            ->whereNumber('id')
+            ->name('solicitudes.show');
+        Route::patch('/solicitudes/{id}/cerrar', [GestionSolicitudController::class, 'cerrar'])
+            ->whereNumber('id')
+            ->name('solicitudes.cerrar');
+        Route::delete('/solicitudes/{id}', [GestionSolicitudController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('solicitudes.destroy');
+
+        Route::post('/solicitudes/{id}/tramites', [GestionTramiteController::class, 'store'])
+            ->whereNumber('id')
+            ->name('tramites.store');
+        Route::put('/tramites/{id}', [GestionTramiteController::class, 'update'])
+            ->whereNumber('id')
+            ->name('tramites.update');
     });
 });
 

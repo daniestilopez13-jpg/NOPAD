@@ -17,9 +17,9 @@
                     @break
 
                 @case('gestor')
-                    <li>Solicitudes pendientes</li>
-                    <li>Asignar o reasignar empresa</li>
-                    <li>Cerrar solicitudes</li>
+                    <li><a href="{{ route('gestion.solicitudes.index') }}">Solicitudes pendientes</a>: asignar empresa o cancelar</li>
+                    <li><a href="{{ route('gestion.solicitudes.index', ['estado' => config('nopad.estado_solicitud.en_proceso')]) }}">Solicitudes en proceso</a>: reasignar empresa</li>
+                    <li><a href="{{ route('gestion.solicitudes.index', ['estado' => config('nopad.estado_solicitud.atendida')]) }}">Solicitudes atendidas</a>: cerrar</li>
                     @break
 
                 @case('operativo')
