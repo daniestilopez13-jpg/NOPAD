@@ -68,6 +68,8 @@
         h1 { margin: 0 0 16px; font-size: 24px; }
         h2 { margin: 24px 0 12px; font-size: 19px; }
         .resumen { margin: 0 0 12px; color: var(--texto-suave); }
+        /* Texto solo para lectores de pantalla. */
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
         /* Avisos */
         .alerta { margin: 0 0 16px; padding: 12px 16px; border-radius: 4px; }

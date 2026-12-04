@@ -108,6 +108,10 @@ test('lista solo las solicitudes del ciudadano con sesión', function () {
         ->get(route('solicitudes.index'))
         ->assertOk()
         ->assertSee('Mis solicitudes')
+        ->assertSee('Tienes 1 solicitud.')
+        ->assertSee('N.º de solicitud')
+        ->assertSee('data-label="Dirección"', false)
+        ->assertSee('Ver detalle')
         ->assertSee('Calle 60 # 5-10')
         ->assertSee('01/12/2026');
 });
