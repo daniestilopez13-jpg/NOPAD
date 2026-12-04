@@ -39,6 +39,40 @@ test('el gestor tiene enlaces a su bandeja por estado', function () {
         ->assertSee(route('gestion.solicitudes.index', ['estado' => 'atendida']), false);
 });
 
+test('el ciudadano tiene enlaces a sus solicitudes y a crear una nueva', function () {
+    $this->actingAs(ciudadanoConRol('ciudadano'), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee('href="'.route('solicitudes.index').'" class="tarjeta-accion"', false)
+        ->assertSee('href="'.route('solicitudes.create').'" class="tarjeta-accion"', false);
+});
+
+test('lo que aún no existe se muestra como Próximamente y sin enlace', function (string $rol, int $proximamente) {
+    $html = $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($html, '<div class="tarjeta-accion proximamente">'))->toBe($proximamente)
+        ->and(substr_count($html, '<em>Próximamente</em>'))->toBe($proximamente);
+})->with([
+    'ciudadano' => ['ciudadano', 2],
+    'gestor' => ['gestor', 0],
+    'operativo' => ['operativo', 3],
+    'administrador' => ['administrador', 3],
+]);
+
+test('una cuenta sin rol válido ve el aviso y ninguna tarjeta', function () {
+    $sinRol = ciudadanoConRol();
+    $sinRol->id_rol = 999;
+
+    $this->actingAs($sinRol, 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee('Tu cuenta no tiene un rol válido. Comunícate con el administrador.')
+        ->assertDontSee('class="tarjetas"', false);
+});
+
 test('un ciudadano no ve las opciones de los otros roles', function () {
     $this->actingAs(ciudadanoConRol('ciudadano'), 'ciudadano')
         ->get(route('panel'))
