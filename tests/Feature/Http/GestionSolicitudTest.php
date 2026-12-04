@@ -128,7 +128,10 @@ test('sin filtro muestra las solicitudes pendientes de todos los ciudadanos', fu
     $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
         ->get(route('gestion.solicitudes.index'))
         ->assertOk()
-        ->assertSee('Pendiente (1)')
+        ->assertSee('Bandeja del gestor')
+        ->assertSee('1 solicitud pendiente.')
+        ->assertSee('N.º de solicitud')
+        ->assertSee('Ver detalle')
         ->assertSee('Luis Reportero')
         ->assertSee('Pardo Rubio')
         ->assertSee('01/12/2026 08:30')
@@ -143,8 +146,23 @@ test('filtra la bandeja por el estado elegido', function () {
     $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
         ->get(route('gestion.solicitudes.index', ['estado' => 'atendida']))
         ->assertOk()
-        ->assertSee('Atendida (0)')
-        ->assertSee('No hay solicitudes en este estado.');
+        ->assertSee('No hay solicitudes atendidas.')
+        ->assertSee('aria-current="page">Atendidas</a>', false);
+});
+
+test('el resumen usa plural y la pestaña activa no se repite como título', function () {
+    $this->mock(SolicitudService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('listarPorEstado')->once()->with('en_proceso')
+            ->andReturn(new Collection([solicitudGestion(['id_solicitud' => 5]), solicitudGestion(['id_solicitud' => 6])]));
+    });
+
+    $respuesta = $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('gestion.solicitudes.index', ['estado' => 'en_proceso']))
+        ->assertOk()
+        ->assertSee('2 solicitudes en proceso.');
+
+    expect(substr_count($respuesta->getContent(), 'aria-current="page">'))->toBe(1)
+        ->and($respuesta->getContent())->not->toContain('<h2>');
 });
 
 test('un estado que no existe vuelve a la bandeja sin filtro con el error', function () {

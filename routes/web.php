@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\EvidenciaCiudadanoController;
 use App\Http\Controllers\GestionSolicitudController;
@@ -43,6 +44,9 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::post('/{id}/evidencias', [EvidenciaCiudadanoController::class, 'store'])
             ->whereNumber('id')
             ->name('evidencias.store');
+        Route::post('/{id}/calificacion', [CalificacionController::class, 'store'])
+            ->whereNumber('id')
+            ->name('calificacion.store');
     });
 
     // Bandeja del gestor: solicitudes de todos los ciudadanos y sus trámites.
@@ -65,7 +69,7 @@ Route::middleware('auth:ciudadano')->group(function () {
             ->whereNumber('id')
             ->name('tramites.update');
     });
-    
+
     // Trámites de la empresa: el operativo cambia su estado y sube fotos.
     Route::middleware('rol:operativo')->prefix('operativo')->name('operativo.')->group(function () {
         Route::get('/tramites', [OperativoTramiteController::class, 'index'])->name('tramites.index');
