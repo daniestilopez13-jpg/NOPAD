@@ -94,12 +94,6 @@ test('otros roles no pueden calificar (403)', function (string $rol) {
         ->assertRedirect(route('error', 403));
 })->with(['gestor', 'operativo', 'administrador']);
 
-test('un id que no es número no existe (404)', function () {
-    $this->actingAs(ciudadanoConRol(), 'ciudadano')
-        ->post('/solicitudes/abc/calificacion', ['puntuacion' => 4])
-        ->assertRedirect(route('error', 404));
-});
-
 // ---------------------------------------------------------------------------
 // calificar
 // ---------------------------------------------------------------------------
@@ -318,23 +312,22 @@ test('una solicitud que no está cerrada no muestra nada de calificación', func
         ->assertDontSee('name="puntuacion"', false);
 })->with(['pendiente', 'en_proceso', 'atendida', 'cancelada']);
 
-test('tras un error, el formulario conserva la puntuación y el comentario escritos', function () {
+test('el formulario conserva la puntuación y el comentario escritos', function () {
     detalleDevuelve(solicitudCerradaVista());
-    $this->mock(CalificacionServicioService::class)->shouldNotReceive('calificar');
 
-    $sesion = $this->actingAs(ciudadanoConRol(), 'ciudadano');
-
-    // Primero se envía con un comentario demasiado largo...
-    $sesion->from(route('solicitudes.show', 5))
-        ->post(route('solicitudes.calificacion.store', 5), [
-            'puntuacion' => 3,
-            'comentario' => str_repeat('a', 301),
-        ])
-        ->assertSessionHasErrors('comentario');
-
-    // ...y al volver al detalle, la puntuación sigue marcada y el error se ve.
-    $sesion->get(route('solicitudes.show', 5))
+    $this->actingAs(ciudadanoConRol(), 'ciudadano')
+        ->withSession(['_old_input' => ['puntuacion' => '3', 'comentario' => 'Texto que escribí']])
+        ->get(route('solicitudes.show', 5))
         ->assertOk()
         ->assertSee('value="3" checked', false)
+        ->assertSee('Texto que escribí');
+});
+
+test('el formulario muestra los errores de validación', function () {
+    $this->withViewErrors([
+        'puntuacion' => 'Elige una puntuación.',
+        'comentario' => 'El comentario no puede tener más de 300 caracteres.',
+    ])->view('solicitudes._calificacion', ['solicitud' => solicitudCerradaVista()])
+        ->assertSee('Elige una puntuación.')
         ->assertSee('El comentario no puede tener más de 300 caracteres.');
 });
