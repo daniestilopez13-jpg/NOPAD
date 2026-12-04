@@ -13,7 +13,7 @@
             'ciudadano' => [
                 ['Mis solicitudes', 'Revisa, edita o cancela tus reportes y agrega fotos.', route('solicitudes.index')],
                 ['Nueva solicitud', 'Reporta residuos ordinarios o especiales en Chapinero.', route('solicitudes.create')],
-                ['Calificar el servicio', 'Califica la recolección de una solicitud atendida.', null],
+                ['Calificar el servicio', 'Abre una solicitud cerrada para calificarla.', route('solicitudes.index')],
                 ['Mis datos', 'Actualiza tu teléfono, tu correo y tu contraseña.', null],
             ],
             'gestor' => [

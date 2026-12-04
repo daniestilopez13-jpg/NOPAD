@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\EvidenciaCiudadanoController;
 use App\Http\Controllers\GestionSolicitudController;
@@ -41,6 +42,9 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::post('/{id}/evidencias', [EvidenciaCiudadanoController::class, 'store'])
             ->whereNumber('id')
             ->name('evidencias.store');
+        Route::post('/{id}/calificacion', [CalificacionController::class, 'store'])
+            ->whereNumber('id')
+            ->name('calificacion.store');
     });
 
     // Bandeja del gestor: solicitudes de todos los ciudadanos y sus trámites.
@@ -62,8 +66,9 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::put('/tramites/{id}', [GestionTramiteController::class, 'update'])
             ->whereNumber('id')
             ->name('tramites.update');
+        });
     });
-});
+
 
 // Página de errores: aquí llegan las excepciones (ver bootstrap/app.php).
 Route::get('/error/{codigo}', [ErrorController::class, 'mostrar'])

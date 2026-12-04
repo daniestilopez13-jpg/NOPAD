@@ -95,6 +95,8 @@
             </form>
         @endif
 
+        @include('solicitudes._calificacion')
+
         <div class="acciones">
             <a href="{{ route('solicitudes.index') }}" class="boton secundario">Volver a mis solicitudes</a>
         </div>

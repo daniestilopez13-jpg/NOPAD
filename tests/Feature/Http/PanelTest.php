@@ -44,7 +44,8 @@ test('el ciudadano tiene enlaces a sus solicitudes y a crear una nueva', functio
         ->get(route('panel'))
         ->assertOk()
         ->assertSee('href="'.route('solicitudes.index').'" class="tarjeta-accion"', false)
-        ->assertSee('href="'.route('solicitudes.create').'" class="tarjeta-accion"', false);
+        ->assertSee('href="'.route('solicitudes.create').'" class="tarjeta-accion"', false)
+        ->assertSee('Abre una solicitud cerrada para calificarla.');
 });
 
 test('lo que aún no existe se muestra como Próximamente y sin enlace', function (string $rol, int $proximamente) {
@@ -56,7 +57,7 @@ test('lo que aún no existe se muestra como Próximamente y sin enlace', functio
     expect(substr_count($html, '<div class="tarjeta-accion proximamente">'))->toBe($proximamente)
         ->and(substr_count($html, '<em>Próximamente</em>'))->toBe($proximamente);
 })->with([
-    'ciudadano' => ['ciudadano', 2],
+    'ciudadano' => ['ciudadano', 1],
     'gestor' => ['gestor', 0],
     'operativo' => ['operativo', 3],
     'administrador' => ['administrador', 3],
