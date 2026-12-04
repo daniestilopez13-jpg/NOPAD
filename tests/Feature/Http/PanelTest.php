@@ -30,6 +30,15 @@ test('cada rol ve las opciones de su menú', function (string $rol, string $opci
     'administrador' => ['administrador', 'Empresas recolectoras'],
 ]);
 
+test('el gestor tiene enlaces a su bandeja por estado', function () {
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee(route('gestion.solicitudes.index'), false)
+        ->assertSee(route('gestion.solicitudes.index', ['estado' => 'en_proceso']), false)
+        ->assertSee(route('gestion.solicitudes.index', ['estado' => 'atendida']), false);
+});
+
 test('un ciudadano no ve las opciones de los otros roles', function () {
     $this->actingAs(ciudadanoConRol('ciudadano'), 'ciudadano')
         ->get(route('panel'))
