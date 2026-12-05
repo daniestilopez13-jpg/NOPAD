@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
+use Tests\TestCase;
 
 /** Solicitud en memoria con lo que usan las vistas del operativo. */
 function solicitudOperativo(int $id = 5, string $estado = 'en_proceso'): Solicitud
@@ -81,7 +82,7 @@ function detalleTramiteOperativo(Tramite $tramite): void
     });
 }
 
-function operativoConSesion(): Tests\TestCase
+function operativoConSesion(): TestCase
 {
     return test()->actingAs(ciudadanoConRol('operativo'), 'ciudadano');
 }
