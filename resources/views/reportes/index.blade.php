@@ -54,6 +54,7 @@
                 <button type="submit" class="boton">Consultar</button>
                 <a href="{{ route('reportes.solicitudes.index') }}" class="boton secundario">Mes en curso</a>
                 <a href="{{ route('reportes.solicitudes.excel', array_filter($filtros)) }}" class="boton secundario">Descargar Excel</a>
+                <a href="{{ route('reportes.solicitudes.pdf', array_filter($filtros)) }}" class="boton secundario">Descargar PDF</a>
             </div>
         </form>
         <h2>Resumen</h2>

@@ -73,6 +73,7 @@ Route::middleware('auth:ciudadano')->group(function () {
     Route::middleware('rol:gestor,administrador')->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/solicitudes', [ReporteController::class, 'index'])->name('solicitudes.index');
         Route::get('/solicitudes/excel', [ReporteController::class, 'excel'])->name('solicitudes.excel');
+        Route::get('/solicitudes/pdf', [ReporteController::class, 'pdf'])->name('solicitudes.pdf');
     });
 });
 

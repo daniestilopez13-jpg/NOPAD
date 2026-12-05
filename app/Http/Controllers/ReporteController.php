@@ -62,6 +62,30 @@ class ReporteController extends Controller
     }
 
     /**
+     * GET /reportes/solicitudes/pdf?estado=&desde=&hasta=
+     *
+     * Descarga el resumen y las solicitudes del rango en PDF (con un máximo de
+     * filas; el documento avisa si quedaron solicitudes por fuera).
+     */
+    public function pdf(ReporteRequest $request, ReporteSolicitudesExportador $exportador): StreamedResponse
+    {
+        $filtros = $this->filtros($request);
+        $resumen = $this->reporteService->resumen($filtros);
+
+        return response()->streamDownload(
+            fn () => $exportador->escribirPdf(
+                $this->reporteService->filas($filtros),
+                $this->reporteService->encabezados(),
+                $resumen,
+                $filtros,
+                'php://output',
+            ),
+            'reporte_solicitudes_'.now()->format('Ymd').'.pdf',
+            ['Content-Type' => 'application/pdf'],
+        );
+    }
+
+    /**
      * Filtros completos del reporte. Si el rango no es válido vuelve al
      * reporte sin filtros con el error (nunca a la misma URL).
      *

@@ -266,3 +266,58 @@ test('con filtros inválidos la descarga vuelve a la pantalla del reporte con el
     'estado que no existe' => [['estado' => 'borrada'], 'estado'],
     'más de 366 días' => [['desde' => '2025-12-03', 'hasta' => '2026-12-04'], 'hasta'],
 ]);
+
+// ---------------------------------------------------------------------------
+// Descarga en PDF
+// ---------------------------------------------------------------------------
+
+test('la pantalla tiene el botón de PDF con los mismos filtros', function () {
+    $filtros = ['estado' => 'cerrada', 'desde' => '2026-11-01', 'hasta' => '2026-11-30'];
+    rhSimularReporte($filtros, rhResumen(), rhPagina([rhSolicitud()]));
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('reportes.solicitudes.index', $filtros))
+        ->assertOk()
+        ->assertSee('Descargar PDF')
+        ->assertSee('href="'.e(route('reportes.solicitudes.pdf', $filtros)).'"', false);
+});
+
+test('el gestor y el administrador descargan el reporte en PDF', function (string $rol) {
+    $filtros = ['estado' => 'cerrada', 'desde' => '2026-11-01', 'hasta' => '2026-11-30'];
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) use ($filtros) {
+        $mock->shouldReceive('resumen')->once()->with($filtros)->andReturn(rhResumen());
+        $mock->shouldReceive('filas')->once()->with($filtros)
+            ->andReturn(LazyCollection::make([[5, '01/11/2026', '08:30']]));
+    });
+
+    $respuesta = $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('reportes.solicitudes.pdf', $filtros))
+        ->assertOk()
+        ->assertDownload('reporte_solicitudes_20261204.pdf')
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    expect(substr($respuesta->streamedContent(), 0, 4))->toBe('%PDF');
+})->with(['gestor', 'administrador']);
+
+test('el ciudadano y el operativo no descargan el PDF (403)', function (string $rol) {
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) {
+        $mock->shouldNotReceive('resumen');
+        $mock->shouldNotReceive('filas');
+    });
+
+    $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('reportes.solicitudes.pdf'))
+        ->assertRedirect(route('error', 403));
+})->with(['ciudadano', 'operativo']);
+
+test('con filtros inválidos el PDF vuelve a la pantalla del reporte con el error', function () {
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) {
+        $mock->shouldNotReceive('resumen');
+        $mock->shouldNotReceive('filas');
+    });
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('reportes.solicitudes.pdf', ['desde' => '2025-12-03', 'hasta' => '2026-12-04']))
+        ->assertRedirect(route('reportes.solicitudes.index'))
+        ->assertSessionHasErrors(['hasta' => 'El rango del reporte no puede superar 366 días.']);
+});
