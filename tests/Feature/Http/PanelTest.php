@@ -39,6 +39,7 @@ test('el gestor tiene enlaces a su bandeja por estado', function () {
         ->assertSee(route('gestion.solicitudes.index', ['estado' => 'atendida']), false);
 });
 
+
 test('el ciudadano tiene enlaces a sus solicitudes y a crear una nueva', function () {
     $this->actingAs(ciudadanoConRol('ciudadano'), 'ciudadano')
         ->get(route('panel'))
@@ -46,6 +47,14 @@ test('el ciudadano tiene enlaces a sus solicitudes y a crear una nueva', functio
         ->assertSee('href="'.route('solicitudes.index').'" class="tarjeta-accion"', false)
         ->assertSee('href="'.route('solicitudes.create').'" class="tarjeta-accion"', false)
         ->assertSee('Abre una solicitud cerrada para calificarla.');
+});
+
+test('el operativo tiene un enlace a su bandeja de trámites', function () {
+    $this->actingAs(ciudadanoConRol('operativo'), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee('href="'.route('operativo.tramites.index').'" class="tarjeta-accion"', false)
+        ->assertSee('Los trámites que debe atender la empresa.');
 });
 
 test('lo que aún no existe se muestra como Próximamente y sin enlace', function (string $rol, int $proximamente) {
@@ -59,7 +68,7 @@ test('lo que aún no existe se muestra como Próximamente y sin enlace', functio
 })->with([
     'ciudadano' => ['ciudadano', 1],
     'gestor' => ['gestor', 0],
-    'operativo' => ['operativo', 3],
+    'operativo' => ['operativo', 0],
     'administrador' => ['administrador', 3],
 ]);
 
