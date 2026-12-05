@@ -217,6 +217,19 @@ test('un trámite vigente muestra el formulario para subir una foto', function (
         ->assertSee('name="fecha_evidencia"', false);
 });
 
+test('la fecha de la foto es obligatoria en el formulario', function () {
+    detalleTramiteOperativo(tramiteOperativo('en_ejecucion'));
+
+    operativoConSesion()
+        ->get(route('operativo.tramites.show', 7))
+        ->assertOk()
+        ->assertSee('<label for="fecha_evidencia">Fecha de la foto</label>', false)
+        ->assertDontSee('Fecha de la foto (opcional)')
+        ->assertSee('max="'.now()->toDateString().'" required>', false)
+        ->assertSee('Día en que se tomó la foto.')
+        ->assertDontSee('Si no la escribes, se usa la fecha de hoy.');
+});
+
 test('un trámite finalizado o cancelado no muestra botones ni formulario', function (string $estado) {
     detalleTramiteOperativo(tramiteOperativo($estado));
 
@@ -370,16 +383,17 @@ test('sube la foto con el operativo de la sesión y vuelve al detalle', function
         ->assertSessionHas('success', 'Se agregó la foto al trámite.');
 });
 
-test('la descripción y la fecha son opcionales', function () {
+test('la descripción es opcional', function () {
     $this->mock(EvidenciasTramiteService::class, function (MockInterface $mock) {
         $mock->shouldReceive('agregar')->once()
-            ->withArgs(fn (int $idTramite, int $idOperativo, UploadedFile $archivo, ?string $descripcion, ?string $fecha) => empty($descripcion) && empty($fecha))
+            ->withArgs(fn (int $idTramite, int $idOperativo, UploadedFile $archivo, ?string $descripcion, ?string $fecha) => empty($descripcion) && $fecha === '2026-12-02')
             ->andReturn(new EvidenciasTramite);
     });
 
     operativoConSesion()
         ->post(route('operativo.tramites.evidencias.store', 7), [
             'archivo' => UploadedFile::fake()->image('foto.png'),
+            'fecha_evidencia' => '2026-12-02',
         ])
         ->assertRedirect(route('operativo.tramites.show', 7))
         ->assertSessionHasNoErrors();
@@ -401,6 +415,8 @@ test('rechaza una foto inválida y vuelve al formulario sin llamar al Service', 
     'un pdf' => [fn () => ['archivo' => UploadedFile::fake()->create('acta.pdf', 50, 'application/pdf')], 'archivo', 'La foto debe ser jpg o png.'],
     'más de 20 MB' => [fn () => ['archivo' => UploadedFile::fake()->image('grande.jpg')->size(20481)], 'archivo', 'La foto no puede pesar más de 20 MB.'],
     'descripción de 251 caracteres' => [fn () => ['archivo' => UploadedFile::fake()->image('a.jpg'), 'descripcion' => str_repeat('a', 251)], 'descripcion', 'La descripción no puede superar 250 caracteres.'],
+    'sin fecha' => [fn () => ['archivo' => UploadedFile::fake()->image('a.jpg')], 'fecha_evidencia', 'Escribe la fecha de la foto.'],
+    'fecha vacía' => [fn () => ['archivo' => UploadedFile::fake()->image('a.jpg'), 'fecha_evidencia' => ''], 'fecha_evidencia', 'Escribe la fecha de la foto.'],
     'fecha con formato malo' => [fn () => ['archivo' => UploadedFile::fake()->image('a.jpg'), 'fecha_evidencia' => '02/12/2026'], 'fecha_evidencia', 'Escribe una fecha válida.'],
     'fecha futura' => [fn () => ['archivo' => UploadedFile::fake()->image('a.jpg'), 'fecha_evidencia' => now()->addDay()->toDateString()], 'fecha_evidencia', 'La fecha no puede ser futura.'],
 ]);
@@ -414,6 +430,7 @@ test('acepta una descripción de exactamente 250 caracteres', function () {
         ->post(route('operativo.tramites.evidencias.store', 7), [
             'archivo' => UploadedFile::fake()->image('a.jpg'),
             'descripcion' => str_repeat('a', 250),
+            'fecha_evidencia' => '2026-12-02',
         ])
         ->assertSessionHasNoErrors();
 });
@@ -446,6 +463,7 @@ test('si el trámite ya no está vigente, no sube la foto y vuelve al detalle co
         ->from(route('operativo.tramites.show', 7))
         ->post(route('operativo.tramites.evidencias.store', 7), [
             'archivo' => UploadedFile::fake()->image('a.jpg'),
+            'fecha_evidencia' => '2026-12-02',
         ])
         ->assertRedirect(route('operativo.tramites.show', 7))
         ->assertSessionHasErrors(['estado_tramite' => 'Solo se pueden subir fotos a un trámite asignado o en ejecución.'])
@@ -461,6 +479,7 @@ test('si quien sube la foto no es un operativo activo, responde 403', function (
     operativoConSesion()
         ->post(route('operativo.tramites.evidencias.store', 7), [
             'archivo' => UploadedFile::fake()->image('a.jpg'),
+            'fecha_evidencia' => '2026-12-02',
         ])
         ->assertRedirect(route('error', 403));
 });
@@ -474,6 +493,7 @@ test('si el trámite no existe al subir la foto, responde 404', function () {
     operativoConSesion()
         ->post(route('operativo.tramites.evidencias.store', 7), [
             'archivo' => UploadedFile::fake()->image('a.jpg'),
+            'fecha_evidencia' => '2026-12-02',
         ])
         ->assertRedirect(route('error', 404));
 });

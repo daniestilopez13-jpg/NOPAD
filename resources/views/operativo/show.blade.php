@@ -122,10 +122,10 @@
                 </div>
 
                 <div class="campo">
-                    <label for="fecha_evidencia">Fecha de la foto (opcional)</label>
+                    <label for="fecha_evidencia">Fecha de la foto</label>
                     <input type="date" id="fecha_evidencia" name="fecha_evidencia"
-                           value="{{ old('fecha_evidencia') }}" max="{{ now()->toDateString() }}">
-                    <p class="ayuda">Si no la escribes, se usa la fecha de hoy.</p>
+                           value="{{ old('fecha_evidencia') }}" max="{{ now()->toDateString() }}" required>
+                    <p class="ayuda">Día en que se tomó la foto.</p>
                     @error('fecha_evidencia')
                         <p class="error">{{ $message }}</p>
                     @enderror
