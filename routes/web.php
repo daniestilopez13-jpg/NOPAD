@@ -10,6 +10,7 @@ use App\Http\Controllers\OperativoEvidenciaController;
 use App\Http\Controllers\OperativoTramiteController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\SolicitudController;
 use Illuminate\Support\Facades\Route;
 
@@ -82,6 +83,13 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::post('/tramites/{id}/evidencias', [OperativoEvidenciaController::class, 'store'])
             ->whereNumber('id')
             ->name('tramites.evidencias.store');
+    });
+
+    // Reporte de solicitudes: lo ven el gestor y el administrador.
+    Route::middleware('rol:gestor,administrador')->prefix('reportes')->name('reportes.')->group(function () {
+        Route::get('/solicitudes', [ReporteController::class, 'index'])->name('solicitudes.index');
+        Route::get('/solicitudes/excel', [ReporteController::class, 'excel'])->name('solicitudes.excel');
+        Route::get('/solicitudes/pdf', [ReporteController::class, 'pdf'])->name('solicitudes.pdf');
     });
 });
 

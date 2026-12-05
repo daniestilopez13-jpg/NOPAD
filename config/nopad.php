@@ -68,6 +68,14 @@ return [
     // Plazo máximo de un trámite (horas desde fecha_creacion).
     'tramite_plazo_horas' => 36,
 
+    // Reporte de solicitudes (gestor y administrador): rango máximo entre
+    // las dos fechas, contando ambas, y filas por página en la pantalla.
+    'reporte_max_dias' => 366,
+    'reporte_por_pagina' => 20,
+    // El PDF se arma completo en memoria y dompdf tarda unos 30 ms por fila
+    // (unos 7 s con 200). Las filas que pasen del tope van solo en el Excel.
+    'reporte_pdf_max_filas' => 200,
+
     // t_calificacion_servicio
     'calificacion_min' => 1,
     'calificacion_max' => 5,
