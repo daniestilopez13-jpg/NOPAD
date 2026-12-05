@@ -244,6 +244,37 @@ test('al agregar lanza 404 si el trámite no existe', function () {
         ->agregar(99, 4, UploadedFile::fake()->image('foto.jpg'));
 })->throws(ModelNotFoundException::class);
 
+test('no sube fotos a un trámite finalizado o cancelado', function (string $estado) {
+    $tramites = mockTramitesEvidencia();
+    $tramites->shouldReceive('find')->with(9)
+        ->andReturnUsing(fn () => tramiteEvidencia()->forceFill(['estado_tramite' => $estado]));
+
+    $evidencias = mockEvidenciasTramite();
+    $evidencias->shouldNotReceive('create');
+
+    $errores = erroresEvidenciaTramite(fn () => servicioEvidenciasTramite($evidencias, $tramites)
+        ->agregar(9, 4, UploadedFile::fake()->image('foto.jpg')));
+
+    expect($errores)->toBe([
+        'estado_tramite' => ['Solo se pueden subir fotos a un trámite asignado o en ejecución.'],
+    ]);
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
+})->with(['finalizado', 'cancelado']);
+
+test('sube fotos a un trámite asignado', function () {
+    $tramites = mockTramitesEvidencia();
+    $tramites->shouldReceive('find')->with(9)
+        ->andReturnUsing(fn () => tramiteEvidencia()->forceFill(['estado_tramite' => 'asignado']));
+
+    $evidencias = mockEvidenciasTramite();
+    crearEvidenciaTramiteDevuelveLoRecibido($evidencias, fn (array $d) => $d['id_tramite'] === 9);
+
+    $evidencia = servicioEvidenciasTramite($evidencias, $tramites)
+        ->agregar(9, 4, UploadedFile::fake()->image('foto.jpg'));
+
+    Storage::disk('public')->assertExists($evidencia->ruta_archivo);
+});
+
 test('guarda la descripción sin espacios', function () {
     $evidencias = mockEvidenciasTramite();
     crearEvidenciaTramiteDevuelveLoRecibido($evidencias, fn (array $d) => $d['descripcion'] === 'Basura recogida');

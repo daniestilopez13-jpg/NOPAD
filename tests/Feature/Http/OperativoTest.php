@@ -444,6 +444,23 @@ test('si la fecha es anterior al trámite, vuelve al detalle con el mensaje del 
         ->assertSessionHasErrors(['fecha_evidencia' => 'La fecha de la evidencia no puede ser anterior a la fecha de creación del trámite.']);
 });
 
+test('si el trámite ya no está vigente, no sube la foto y vuelve al detalle con el mensaje del Service', function () {
+    $this->mock(EvidenciasTramiteService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('agregar')->once()->andThrow(ValidationException::withMessages([
+            'estado_tramite' => 'Solo se pueden subir fotos a un trámite asignado o en ejecución.',
+        ]));
+    });
+
+    operativoConSesion()
+        ->from(route('operativo.tramites.show', 7))
+        ->post(route('operativo.tramites.evidencias.store', 7), [
+            'archivo' => UploadedFile::fake()->image('a.jpg'),
+        ])
+        ->assertRedirect(route('operativo.tramites.show', 7))
+        ->assertSessionHasErrors(['estado_tramite' => 'Solo se pueden subir fotos a un trámite asignado o en ejecución.'])
+        ->assertSessionMissing('success');
+});
+
 test('si quien sube la foto no es un operativo activo, responde 403', function () {
     $this->mock(EvidenciasTramiteService::class, function (MockInterface $mock) {
         $mock->shouldReceive('agregar')
