@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ReporteSolicitudesExportador;
 use App\Http\Requests\ReporteRequest;
 use App\Models\Solicitud;
 use App\Services\ReporteService;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Reporte de solicitudes (rutas con rol:gestor,administrador).
@@ -36,6 +38,27 @@ class ReporteController extends Controller
             'encabezados' => $this->reporteService->encabezados(),
             'pagina' => $pagina,
         ]);
+    }
+
+    /**
+     * GET /reportes/solicitudes/excel?estado=&desde=&hasta=
+     *
+     * Descarga todas las solicitudes del rango (no solo la página) en .xlsx.
+     * Las filas se leen y se escriben una a una mientras se envía el archivo.
+     */
+    public function excel(ReporteRequest $request, ReporteSolicitudesExportador $exportador): StreamedResponse
+    {
+        $filtros = $this->filtros($request);
+
+        return response()->streamDownload(
+            fn () => $exportador->escribirXlsx(
+                $this->reporteService->filas($filtros),
+                $this->reporteService->encabezados(),
+                'php://output',
+            ),
+            'reporte_solicitudes_'.now()->format('Ymd').'.xlsx',
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        );
     }
 
     /**

@@ -24,6 +24,7 @@ use App\Services\ReporteService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\LazyCollection;
 use Mockery\MockInterface;
 
 beforeEach(function () {
@@ -208,4 +209,60 @@ test('un filtro inválido vuelve al reporte con el error', function (array $cons
     'fecha futura' => [['hasta' => '2026-12-05'], 'hasta', 'La fecha final no puede ser posterior a hoy.'],
     'rango al revés' => [['desde' => '2026-12-03', 'hasta' => '2026-12-02'], 'hasta', 'La fecha final debe ser igual o posterior a la inicial.'],
     'más de 366 días' => [['desde' => '2025-12-03', 'hasta' => '2026-12-04'], 'hasta', 'El rango del reporte no puede superar 366 días.'],
+]);
+
+// ---------------------------------------------------------------------------
+// Descarga en Excel
+// ---------------------------------------------------------------------------
+
+test('la pantalla tiene el botón de Excel con los mismos filtros', function () {
+    $filtros = ['estado' => 'cerrada', 'desde' => '2026-11-01', 'hasta' => '2026-11-30'];
+    rhSimularReporte($filtros, rhResumen(), rhPagina([rhSolicitud()]));
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('reportes.solicitudes.index', $filtros))
+        ->assertOk()
+        ->assertSee('Descargar Excel')
+        ->assertSee('href="'.e(route('reportes.solicitudes.excel', $filtros)).'"', false);
+});
+
+test('el gestor y el administrador descargan el reporte en .xlsx', function (string $rol) {
+    $filtros = ['estado' => 'cerrada', 'desde' => '2026-11-01', 'hasta' => '2026-11-30'];
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) use ($filtros) {
+        $mock->shouldReceive('filas')->once()->with($filtros)
+            ->andReturn(LazyCollection::make([[5, '01/11/2026', '08:30']]));
+    });
+
+    $respuesta = $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('reportes.solicitudes.excel', $filtros))
+        ->assertOk()
+        ->assertDownload('reporte_solicitudes_20261204.xlsx')
+        ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+    // Todo .xlsx es un archivo zip: empieza por "PK".
+    expect(substr($respuesta->streamedContent(), 0, 2))->toBe('PK');
+})->with(['gestor', 'administrador']);
+
+test('el ciudadano y el operativo no descargan el reporte (403)', function (string $rol) {
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) {
+        $mock->shouldNotReceive('filas');
+    });
+
+    $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('reportes.solicitudes.excel'))
+        ->assertRedirect(route('error', 403));
+})->with(['ciudadano', 'operativo']);
+
+test('con filtros inválidos la descarga vuelve a la pantalla del reporte con el error', function (array $consulta, string $campo) {
+    test()->partialMock(ReporteService::class, function (MockInterface $mock) {
+        $mock->shouldNotReceive('filas');
+    });
+
+    $this->actingAs(ciudadanoConRol('gestor'), 'ciudadano')
+        ->get(route('reportes.solicitudes.excel', $consulta))
+        ->assertRedirect(route('reportes.solicitudes.index'))
+        ->assertSessionHasErrors($campo);
+})->with([
+    'estado que no existe' => [['estado' => 'borrada'], 'estado'],
+    'más de 366 días' => [['desde' => '2025-12-03', 'hasta' => '2026-12-04'], 'hasta'],
 ]);

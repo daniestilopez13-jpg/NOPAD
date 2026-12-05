@@ -72,6 +72,7 @@ Route::middleware('auth:ciudadano')->group(function () {
     // Reporte de solicitudes: lo ven el gestor y el administrador.
     Route::middleware('rol:gestor,administrador')->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/solicitudes', [ReporteController::class, 'index'])->name('solicitudes.index');
+        Route::get('/solicitudes/excel', [ReporteController::class, 'excel'])->name('solicitudes.excel');
     });
 });
 
