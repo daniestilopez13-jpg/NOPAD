@@ -645,3 +645,12 @@ test('empresasDisponibles lanza 404 si la solicitud no existe', function () {
 
     servicioTramites(solicitudes: $solicitudes)->empresasDisponibles(99);
 })->throws(ModelNotFoundException::class);
+
+test('listarVigentes pide al repositorio los trámites asignados o en ejecución de solicitudes en proceso', function () {
+    $lista = new Collection([tramitePrueba('asignado'), tramitePrueba('en_ejecucion')]);
+
+    $tramites = mockTramites();
+    $tramites->shouldReceive('enCurso')->with(['asignado', 'en_ejecucion'], 'en_proceso')->once()->andReturn($lista);
+
+    expect(servicioTramites($tramites)->listarVigentes())->toBe($lista);
+});

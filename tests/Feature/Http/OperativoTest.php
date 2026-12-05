@@ -21,7 +21,6 @@ use App\Models\Residuo;
 use App\Models\Solicitud;
 use App\Models\Tramite;
 use App\Services\EvidenciasTramiteService;
-use App\Services\SolicitudService;
 use App\Services\TramiteService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
@@ -116,17 +115,10 @@ test('otros roles no entran al operativo (403)', function (string $rol) {
 // Bandeja
 // ---------------------------------------------------------------------------
 
-test('la bandeja lista los trámites vigentes de las solicitudes en proceso', function () {
-    $this->mock(SolicitudService::class, function (MockInterface $mock) {
-        $mock->shouldReceive('listarPorEstado')->with('en_proceso')
-            ->andReturn(new Collection([solicitudOperativo(5), solicitudOperativo(6)]));
-    });
+test('la bandeja lista los trámites en curso que entrega el Service', function () {
     $this->mock(TramiteService::class, function (MockInterface $mock) {
-        $mock->shouldReceive('listarPorSolicitud')->with(5)
-            ->andReturn(new Collection([tramiteOperativo('en_ejecucion', 7)]));
-        // La solicitud 6 solo tiene un trámite cancelado: no se muestra.
-        $mock->shouldReceive('listarPorSolicitud')->with(6)
-            ->andReturn(new Collection([tramiteOperativo('cancelado', 8)]));
+        $mock->shouldReceive('listarVigentes')->once()
+            ->andReturn(new Collection([tramiteOperativo('en_ejecucion', 7), tramiteOperativo('asignado', 9)]));
     });
 
     operativoConSesion()
@@ -136,32 +128,15 @@ test('la bandeja lista los trámites vigentes de las solicitudes en proceso', fu
         ->assertSee('PromoAmbiental')
         ->assertSee('Pardo Rubio')
         ->assertSee('en ejecucion')
-        ->assertSee(route('operativo.tramites.show', 7), false)
-        ->assertDontSee(route('operativo.tramites.show', 8), false);
-});
-
-test('la bandeja usa el trámite más reciente de la solicitud que siga vigente', function () {
-    $this->mock(SolicitudService::class, function (MockInterface $mock) {
-        $mock->shouldReceive('listarPorEstado')->andReturn(new Collection([solicitudOperativo(5)]));
-    });
-    $this->mock(TramiteService::class, function (MockInterface $mock) {
-        // Primero el más reciente (así los entrega el Service).
-        $mock->shouldReceive('listarPorSolicitud')->with(5)->andReturn(new Collection([
-            tramiteOperativo('asignado', 9),
-            tramiteOperativo('cancelado', 7),
-        ]));
-    });
-
-    operativoConSesion()
-        ->get(route('operativo.tramites.index'))
-        ->assertOk()
-        ->assertSee(route('operativo.tramites.show', 9), false)
-        ->assertDontSee(route('operativo.tramites.show', 7), false);
+        ->assertSeeInOrder([
+            route('operativo.tramites.show', 7),
+            route('operativo.tramites.show', 9),
+        ], false);
 });
 
 test('la bandeja vacía lo dice', function () {
-    $this->mock(SolicitudService::class, function (MockInterface $mock) {
-        $mock->shouldReceive('listarPorEstado')->andReturn(new Collection);
+    $this->mock(TramiteService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('listarVigentes')->andReturn(new Collection);
     });
 
     operativoConSesion()

@@ -8,7 +8,7 @@
 
         <p>Trámites asignados o en ejecución. Los más antiguos van primero.</p>
 
-        @if ($filas->isEmpty())
+        @if ($tramites->isEmpty())
             <p>No hay trámites en curso.</p>
         @else
             <div class="tabla-contenedor">
@@ -26,11 +26,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($filas as $fila)
-                            @php
-                                $solicitud = $fila['solicitud'];
-                                $tramite = $fila['tramite'];
-                            @endphp
+                        @foreach ($tramites as $tramite)
+                            @php($solicitud = $tramite->solicitud)
                             <tr>
                                 <td>{{ $tramite->id_tramite }}</td>
                                 <td>{{ $solicitud->id_solicitud }}</td>

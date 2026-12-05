@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CambiarEstadoTramiteRequest;
-use App\Services\SolicitudService;
 use App\Services\TramiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -18,33 +17,17 @@ use Illuminate\View\View;
  */
 class OperativoTramiteController extends Controller
 {
-    public function __construct(
-        private TramiteService $tramiteService,
-        private SolicitudService $solicitudService,
-    ) {}
+    public function __construct(private TramiteService $tramiteService) {}
 
     /**
      * GET /operativo/tramites
      *
-     * Trámites vigentes (asignados o en ejecución): son los de las solicitudes
-     * en proceso. La más antigua primero.
+     * Trámites vigentes (asignados o en ejecución) de las solicitudes en
+     * proceso. La más antigua primero.
      */
     public function index(): View
     {
-        $vigentes = $this->estadosVigentes();
-
-        $filas = $this->solicitudService
-            ->listarPorEstado(config('nopad.estado_solicitud.en_proceso'))
-            ->map(fn ($solicitud) => [
-                'solicitud' => $solicitud,
-                'tramite' => $this->tramiteService
-                    ->listarPorSolicitud((int) $solicitud->id_solicitud)
-                    ->first(fn ($tramite) => in_array($tramite->estado_tramite, $vigentes, true)),
-            ])
-            ->filter(fn (array $fila) => $fila['tramite'] !== null)
-            ->values();
-
-        return view('operativo.index', ['filas' => $filas]);
+        return view('operativo.index', ['tramites' => $this->tramiteService->listarVigentes()]);
     }
 
     /**

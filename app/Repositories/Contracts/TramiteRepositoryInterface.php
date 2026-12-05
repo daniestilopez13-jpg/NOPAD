@@ -34,6 +34,16 @@ interface TramiteRepositoryInterface extends BaseRepositoryInterface
      */
     public function porEmpresa(int $idEmpresa): Collection;
 
+    /**
+     * Trámites en alguno de los estados dados cuya solicitud está en el estado
+     * indicado, con la solicitud (y su residuo) y la empresa ya cargadas. La
+     * solicitud reportada primero va primero.
+     *
+     * @param  array<int, string>  $estadosTramite
+     * @return Collection<int, Tramite>
+     */
+    public function enCurso(array $estadosTramite, string $estadoSolicitud): Collection;
+
     /** Cambia solo `estado_tramite`. */
     public function cambiarEstado(int $idTramite, string $estado): Tramite;
 }

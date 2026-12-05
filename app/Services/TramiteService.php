@@ -57,6 +57,20 @@ class TramiteService
     }
 
     /**
+     * Trámites en curso para la bandeja del operativo: asignados o en
+     * ejecución, de solicitudes en proceso. La más antigua primero.
+     *
+     * @return Collection<int, Tramite>
+     */
+    public function listarVigentes(): Collection
+    {
+        return $this->tramites->enCurso(
+            $this->estadosVigentes(),
+            config('nopad.estado_solicitud.en_proceso'),
+        );
+    }
+
+    /**
      * @return Collection<int, Tramite>
      */
     public function listarPorEmpresa(int $idEmpresa): Collection
