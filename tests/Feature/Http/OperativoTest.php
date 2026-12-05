@@ -134,6 +134,21 @@ test('la bandeja lista los trámites en curso que entrega el Service', function 
         ], false);
 });
 
+test('la tabla de la bandeja es responsiva y nombra la columna de acciones', function () {
+    $this->mock(TramiteService::class, function (MockInterface $mock) {
+        $mock->shouldReceive('listarVigentes')->andReturn(new Collection([tramiteOperativo('asignado', 7)]));
+    });
+
+    operativoConSesion()
+        ->get(route('operativo.tramites.index'))
+        ->assertOk()
+        ->assertSee('<table class="tabla-responsiva">', false)
+        ->assertSee('<th><span class="sr-only">Acciones</span></th>', false)
+        ->assertSee('<td data-label="Trámite">7</td>', false)
+        ->assertSee('<td data-label="UPZ">Pardo Rubio</td>', false)
+        ->assertSee('<td data-label="Empresa">PromoAmbiental</td>', false);
+});
+
 test('la bandeja vacía lo dice', function () {
     $this->mock(TramiteService::class, function (MockInterface $mock) {
         $mock->shouldReceive('listarVigentes')->andReturn(new Collection);
