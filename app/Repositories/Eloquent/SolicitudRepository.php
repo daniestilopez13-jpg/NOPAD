@@ -4,7 +4,12 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\Solicitud;
 use App\Repositories\Contracts\SolicitudRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\LazyCollection;
+use InvalidArgumentException;
 
 /**
  * Repositorio de la tabla `t_solicitud`.
@@ -13,6 +18,9 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class SolicitudRepository extends BaseRepository implements SolicitudRepositoryInterface
 {
+    /** Columnas por las que se puede agrupar el reporte (contarPor). */
+    private const COLUMNAS_CONTEO = ['estado_solicitud', 'id_residuo', 'upz'];
+
     public function __construct(Solicitud $model)
     {
         parent::__construct($model);
@@ -55,5 +63,82 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
     public function cambiarEstado(int $idSolicitud, string $estado): Solicitud
     {
         return $this->update($idSolicitud, ['estado_solicitud' => $estado]);
+    }
+
+    public function paginarReporte(array $filtros, int $porPagina = 20): LengthAwarePaginator
+    {
+        return $this->consultaReporte($filtros)->paginate($porPagina);
+    }
+
+    public function recorrerReporte(array $filtros): LazyCollection
+    {
+        return $this->consultaReporte($filtros)->lazy();
+    }
+
+    // SELECT <columna>, COUNT(*) AS total FROM t_solicitud WHERE <filtros> GROUP BY <columna> ORDER BY <columna>;
+    public function contarPor(string $columna, array $filtros): array
+    {
+        if (! in_array($columna, self::COLUMNAS_CONTEO, true)) {
+            throw new InvalidArgumentException("No se puede agrupar el reporte por la columna [{$columna}].");
+        }
+
+        return $this->filtrarReporte($filtros)
+            ->select($columna)
+            ->selectRaw('COUNT(*) AS total')
+            ->groupBy($columna)
+            ->orderBy($columna)
+            ->pluck('total', $columna)
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
+    }
+
+    // SELECT AVG(c.puntuacion) FROM t_solicitud JOIN t_calificacion_servicio c ON ... WHERE <filtros>;
+    public function promedioCalificacion(array $filtros): ?float
+    {
+        $promedio = $this->filtrarReporte($filtros)
+            ->join('t_calificacion_servicio', 't_calificacion_servicio.id_solicitud', '=', $this->model->qualifyColumn('id_solicitud'))
+            ->avg('t_calificacion_servicio.puntuacion');
+
+        return $promedio === null ? null : round((float) $promedio, 2);
+    }
+
+    /**
+     * Consulta del reporte con sus relaciones y un orden fijo (fecha, hora e
+     * id), para que la paginación y lazy() no repitan ni salten filas.
+     *
+     * SELECT * FROM t_solicitud WHERE <filtros> ORDER BY fecha_reporte, hora_reporte, id_solicitud;
+     *
+     * @param  array{estado: ?string, desde: string, hasta: string}  $filtros
+     * @return Builder<Solicitud>
+     */
+    protected function consultaReporte(array $filtros): Builder
+    {
+        return $this->filtrarReporte($filtros)
+            ->with([
+                'ciudadano:id_ciudadano,nombre_ciudadano,apellido_ciudadano',
+                'residuo:id_tipo_residuo,nombre_tipo_residuo',
+                'tramites' => fn (HasMany $tramites) => $tramites->orderBy('id_tramite'),
+                'tramites.empresa:id_empresas,nombre',
+                'calificacion:id_calificacion,id_solicitud,puntuacion',
+            ])
+            ->orderBy('fecha_reporte')
+            ->orderBy('hora_reporte')
+            ->orderBy('id_solicitud');
+    }
+
+    /**
+     * Solo los filtros del reporte (rango de fechas inclusivo y estado opcional).
+     *
+     * @param  array{estado: ?string, desde: string, hasta: string}  $filtros
+     * @return Builder<Solicitud>
+     */
+    protected function filtrarReporte(array $filtros): Builder
+    {
+        return $this->query()
+            ->whereBetween($this->model->qualifyColumn('fecha_reporte'), [$filtros['desde'], $filtros['hasta']])
+            ->when(
+                $filtros['estado'],
+                fn (Builder $consulta, string $estado) => $consulta->where($this->model->qualifyColumn('estado_solicitud'), $estado)
+            );
     }
 }

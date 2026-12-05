@@ -8,6 +8,7 @@ use App\Http\Controllers\GestionTramiteController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\SolicitudController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,9 +67,15 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::put('/tramites/{id}', [GestionTramiteController::class, 'update'])
             ->whereNumber('id')
             ->name('tramites.update');
-        });
     });
 
+    // Reporte de solicitudes: lo ven el gestor y el administrador.
+    Route::middleware('rol:gestor,administrador')->prefix('reportes')->name('reportes.')->group(function () {
+        Route::get('/solicitudes', [ReporteController::class, 'index'])->name('solicitudes.index');
+        Route::get('/solicitudes/excel', [ReporteController::class, 'excel'])->name('solicitudes.excel');
+        Route::get('/solicitudes/pdf', [ReporteController::class, 'pdf'])->name('solicitudes.pdf');
+    });
+});
 
 // Página de errores: aquí llegan las excepciones (ver bootstrap/app.php).
 Route::get('/error/{codigo}', [ErrorController::class, 'mostrar'])

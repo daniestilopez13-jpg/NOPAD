@@ -39,6 +39,21 @@ test('el gestor tiene enlaces a su bandeja por estado', function () {
         ->assertSee(route('gestion.solicitudes.index', ['estado' => 'atendida']), false);
 });
 
+test('el gestor y el administrador tienen enlace al reporte de solicitudes', function (string $rol) {
+    $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee('Reporte de solicitudes')
+        ->assertSee('href="'.route('reportes.solicitudes.index').'" class="tarjeta-accion"', false);
+})->with(['gestor', 'administrador']);
+
+test('el ciudadano y el operativo no ven el enlace al reporte', function (string $rol) {
+    $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertDontSee('Reporte de solicitudes');
+})->with(['ciudadano', 'operativo']);
+
 test('el ciudadano tiene enlaces a sus solicitudes y a crear una nueva', function () {
     $this->actingAs(ciudadanoConRol('ciudadano'), 'ciudadano')
         ->get(route('panel'))
