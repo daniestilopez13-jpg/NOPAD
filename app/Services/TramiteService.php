@@ -175,7 +175,8 @@ class TramiteService
 
         if (! in_array($nuevoEstado, $permitidos, true)) {
             throw ValidationException::withMessages([
-                'estado_tramite' => "No se puede pasar el trámite de \"{$tramite->estado_tramite}\" a \"{$nuevoEstado}\".",
+                'estado_tramite' => 'No se puede pasar el trámite de "'.$this->nombreEstado($tramite->estado_tramite)
+                    .'" a "'.$this->nombreEstado($nuevoEstado).'".',
             ]);
         }
 
@@ -258,6 +259,17 @@ class TramiteService
             config('nopad.estado_tramite.asignado'),
             config('nopad.estado_tramite.en_ejecucion'),
         ];
+    }
+
+    /**
+     * Nombre de un estado del trámite para los mensajes ("en ejecución" en
+     * vez de "en_ejecucion"). Un estado desconocido se muestra tal cual.
+     */
+    private function nombreEstado(string $estado): string
+    {
+        return $estado === config('nopad.estado_tramite.en_ejecucion')
+            ? 'en ejecución'
+            : $estado;
     }
 
     /**

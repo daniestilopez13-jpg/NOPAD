@@ -441,7 +441,7 @@ test('cambia el estado del trámite y mueve el de la solicitud', function (strin
     'en_ejecucion a cancelado (la solicitud vuelve a pendiente)' => ['en_ejecucion', 'cancelado', 'pendiente'],
 ]);
 
-test('no permite los pasos de estado que no están en la lista', function (string $desde, string $hasta) {
+test('no permite los pasos de estado que no están en la lista', function (string $desde, string $hasta, string $mensaje) {
     $tramites = mockTramites();
     $tramites->shouldReceive('find')->with(9)->andReturn(tramitePrueba($desde));
     $tramites->shouldNotReceive('cambiarEstado');
@@ -451,16 +451,14 @@ test('no permite los pasos de estado que no están en la lista', function (strin
 
     $errores = erroresTramite(fn () => servicioTramites($tramites, $solicitudes)->cambiarEstado(9, 4, $hasta));
 
-    expect($errores)->toBe([
-        'estado_tramite' => ["No se puede pasar el trámite de \"{$desde}\" a \"{$hasta}\"."],
-    ]);
+    expect($errores)->toBe(['estado_tramite' => [$mensaje]]);
 })->with([
-    'asignado a finalizado (se salta en_ejecucion)' => ['asignado', 'finalizado'],
-    'en_ejecucion a asignado (no se retrocede)' => ['en_ejecucion', 'asignado'],
-    'finalizado a en_ejecucion' => ['finalizado', 'en_ejecucion'],
-    'finalizado a cancelado' => ['finalizado', 'cancelado'],
-    'cancelado a asignado' => ['cancelado', 'asignado'],
-    'asignado a un estado inventado' => ['asignado', 'volando'],
+    'asignado a finalizado (se salta en_ejecucion)' => ['asignado', 'finalizado', 'No se puede pasar el trámite de "asignado" a "finalizado".'],
+    'en_ejecucion a asignado (no se retrocede)' => ['en_ejecucion', 'asignado', 'No se puede pasar el trámite de "en ejecución" a "asignado".'],
+    'finalizado a en_ejecucion' => ['finalizado', 'en_ejecucion', 'No se puede pasar el trámite de "finalizado" a "en ejecución".'],
+    'finalizado a cancelado' => ['finalizado', 'cancelado', 'No se puede pasar el trámite de "finalizado" a "cancelado".'],
+    'cancelado a asignado' => ['cancelado', 'asignado', 'No se puede pasar el trámite de "cancelado" a "asignado".'],
+    'asignado a un estado inventado' => ['asignado', 'volando', 'No se puede pasar el trámite de "asignado" a "volando".'],
 ]);
 
 test('solo un operativo activo puede cambiar el estado (403)', function (int $idActor) {
