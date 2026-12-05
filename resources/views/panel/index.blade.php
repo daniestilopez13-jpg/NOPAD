@@ -20,6 +20,7 @@
                 ['Solicitudes pendientes', 'Asigna una empresa o cancela la solicitud.', route('gestion.solicitudes.index')],
                 ['Solicitudes en proceso', 'Reasigna el trámite a otra empresa.', route('gestion.solicitudes.index', ['estado' => $enProceso])],
                 ['Solicitudes atendidas', 'Revisa las fotos de la empresa y cierra la solicitud.', route('gestion.solicitudes.index', ['estado' => $atendida])],
+                ['Reporte de solicitudes', 'Consulta por fechas y estado cuántas solicitudes hubo y cómo se atendieron.', route('reportes.solicitudes.index')],
             ],
             'operativo' => [
                 ['Trámites asignados y en ejecución', 'Los trámites que debe atender la empresa.', null],
@@ -30,6 +31,7 @@
                 ['Ciudadanos', 'Crea, edita, activa e inactiva cuentas.', null],
                 ['Empresas recolectoras', 'Registra empresas y actualiza sus datos de contacto.', null],
                 ['Consultar roles', 'Revisa los roles del sistema.', null],
+                ['Reporte de solicitudes', 'Consulta por fechas y estado cuántas solicitudes hubo y cómo se atendieron.', route('reportes.solicitudes.index')],
             ],
             default => [],
         };
