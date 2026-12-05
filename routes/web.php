@@ -66,9 +66,8 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::put('/tramites/{id}', [GestionTramiteController::class, 'update'])
             ->whereNumber('id')
             ->name('tramites.update');
-        });
     });
-
+});
 
 // Página de errores: aquí llegan las excepciones (ver bootstrap/app.php).
 Route::get('/error/{codigo}', [ErrorController::class, 'mostrar'])
