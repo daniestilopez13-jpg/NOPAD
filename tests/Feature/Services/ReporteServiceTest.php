@@ -44,8 +44,10 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-function rsServicio(?MockInterface $solicitudes = null, ?MockInterface $residuos = null): ReporteService
-{
+function rsServicio(
+    (SolicitudRepositoryInterface&MockInterface)|null $solicitudes = null,
+    (ResiduoRepositoryInterface&MockInterface)|null $residuos = null,
+): ReporteService {
     return new ReporteService(
         $solicitudes ?? Mockery::mock(SolicitudRepositoryInterface::class),
         $residuos ?? Mockery::mock(ResiduoRepositoryInterface::class),

@@ -29,6 +29,7 @@ use App\Services\EvidenciasTramiteService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -126,6 +127,12 @@ function servicioEvidenciasTramite(
     );
 }
 
+/** Disco falso de las evidencias (Storage::fake), con su tipo real para que el editor vea assertExists(). */
+function discoEvidenciasTramite(): FilesystemAdapter
+{
+    return Storage::disk('public');
+}
+
 /** Hace que create() devuelva una evidencia con los mismos datos que recibió. */
 function crearEvidenciaTramiteDevuelveLoRecibido(EvidenciasTramiteRepositoryInterface&MockInterface $evidencias, Closure $verifica): void
 {
@@ -159,7 +166,7 @@ test('guarda una foto jpg válida y registra la evidencia del trámite', functio
         ->agregar(9, 4, UploadedFile::fake()->image('foto.jpg'));
 
     expect($evidencia)->toBeInstanceOf(EvidenciasTramite::class);
-    Storage::disk('public')->assertExists($evidencia->ruta_archivo);
+    discoEvidenciasTramite()->assertExists($evidencia->ruta_archivo);
 });
 
 test('guarda una foto png válida', function () {
@@ -169,7 +176,7 @@ test('guarda una foto png válida', function () {
     $evidencia = servicioEvidenciasTramite($evidencias)
         ->agregar(9, 4, UploadedFile::fake()->image('foto.png'));
 
-    Storage::disk('public')->assertExists($evidencia->ruta_archivo);
+    discoEvidenciasTramite()->assertExists($evidencia->ruta_archivo);
 });
 
 test('una foto .jpeg se acepta y se guarda como jpg', function () {
@@ -179,7 +186,7 @@ test('una foto .jpeg se acepta y se guarda como jpg', function () {
     $evidencia = servicioEvidenciasTramite($evidencias)
         ->agregar(9, 4, UploadedFile::fake()->image('foto.jpeg'));
 
-    Storage::disk('public')->assertExists($evidencia->ruta_archivo);
+    discoEvidenciasTramite()->assertExists($evidencia->ruta_archivo);
 });
 
 test('rechaza los archivos que no son jpg ni png', function (string $nombre) {
@@ -272,7 +279,7 @@ test('sube fotos a un trámite asignado', function () {
     $evidencia = servicioEvidenciasTramite($evidencias, $tramites)
         ->agregar(9, 4, UploadedFile::fake()->image('foto.jpg'));
 
-    Storage::disk('public')->assertExists($evidencia->ruta_archivo);
+    discoEvidenciasTramite()->assertExists($evidencia->ruta_archivo);
 });
 
 test('guarda la descripción sin espacios', function () {
