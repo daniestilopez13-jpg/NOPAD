@@ -20,6 +20,7 @@ use Throwable;
  * Reglas de negocio de las evidencias (fotos) que sube la empresa en un trámite.
  *
  *   - Solo las sube el rol operativo.
+ *   - Solo mientras el trámite está vigente (asignado o en ejecución).
  *   - Debe ser una foto (jpg, jpeg o png) de máximo 5 MB.
  *   - Descripción máx. 250 caracteres.
  *   - La fecha de la evidencia no puede ser anterior a la fecha_creacion del trámite.
@@ -50,7 +51,7 @@ class EvidenciasTramiteService
      *
      * @throws AuthorizationException Si quien sube la foto no es un operativo activo.
      * @throws ModelNotFoundException Si el trámite no existe.
-     * @throws ValidationException    Archivo inválido, descripción larga o fecha anterior a la creación del trámite.
+     * @throws ValidationException Trámite no vigente, archivo inválido, descripción larga o fecha anterior a la creación del trámite.
      */
     public function agregar(
         int $idTramite,
@@ -63,6 +64,12 @@ class EvidenciasTramiteService
 
         $tramite = $this->tramites->find($idTramite)
             ?? throw (new ModelNotFoundException)->setModel(Tramite::class, [$idTramite]);
+
+        if (! in_array($tramite->estado_tramite, $this->estadosVigentes(), true)) {
+            throw ValidationException::withMessages([
+                'estado_tramite' => 'Solo se pueden subir fotos a un trámite asignado o en ejecución.',
+            ]);
+        }
 
         $descripcion = $descripcion !== null ? trim($descripcion) : null;
         $descripcion = $descripcion === '' ? null : $descripcion;
@@ -103,6 +110,19 @@ class EvidenciasTramiteService
 
             throw $e;
         }
+    }
+
+    /**
+     * Estados en los que el trámite sigue vigente y admite fotos.
+     *
+     * @return array<int, string>
+     */
+    private function estadosVigentes(): array
+    {
+        return [
+            config('nopad.estado_tramite.asignado'),
+            config('nopad.estado_tramite.en_ejecucion'),
+        ];
     }
 
     /**

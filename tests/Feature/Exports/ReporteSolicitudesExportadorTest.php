@@ -16,12 +16,27 @@ use App\Exports\ReporteSolicitudesExportador;
 use Illuminate\Support\LazyCollection;
 use OpenSpout\Reader\XLSX\Reader;
 
+/**
+ * Ruta del archivo temporal de la prueba en curso. Con $nuevo = true crea uno
+ * nuevo (lo hace beforeEach); afterEach lo borra.
+ */
+function rxArchivo(bool $nuevo = false): string
+{
+    static $archivo = '';
+
+    if ($nuevo) {
+        $archivo = tempnam(sys_get_temp_dir(), 'reporte');
+    }
+
+    return $archivo;
+}
+
 beforeEach(function () {
-    $this->archivo = tempnam(sys_get_temp_dir(), 'reporte');
+    rxArchivo(nuevo: true);
 });
 
 afterEach(function () {
-    @unlink($this->archivo);
+    @unlink(rxArchivo());
 });
 
 /**
@@ -53,10 +68,10 @@ test('escribe los encabezados y una fila por solicitud en la hoja Solicitudes', 
             [6, '02/12/2026', '09:15', 'Ana Prueba', 'Pendiente', null],
         ],
         ['N.º de solicitud', 'Fecha', 'Hora', 'Ciudadano', 'Estado', 'Calificación'],
-        $this->archivo,
+        rxArchivo(),
     );
 
-    expect(rxLeerXlsx($this->archivo))->toBe([
+    expect(rxLeerXlsx(rxArchivo()))->toBe([
         'Solicitudes' => [
             ['N.º de solicitud', 'Fecha', 'Hora', 'Ciudadano', 'Estado', 'Calificación'],
             [5, '01/12/2026', '08:30', 'Luis Reportero', 'Cerrada', 4],
@@ -71,21 +86,21 @@ test('acepta filas que llegan una a una (LazyCollection)', function () {
         yield [2, 'Dos'];
     });
 
-    (new ReporteSolicitudesExportador)->escribirXlsx($filas, ['N.º', 'Texto'], $this->archivo);
+    (new ReporteSolicitudesExportador)->escribirXlsx($filas, ['N.º', 'Texto'], rxArchivo());
 
-    expect(rxLeerXlsx($this->archivo)['Solicitudes'])->toHaveCount(3);
+    expect(rxLeerXlsx(rxArchivo())['Solicitudes'])->toHaveCount(3);
 });
 
 test('sin filas deja solo los encabezados', function () {
-    (new ReporteSolicitudesExportador)->escribirXlsx([], ['N.º', 'Texto'], $this->archivo);
+    (new ReporteSolicitudesExportador)->escribirXlsx([], ['N.º', 'Texto'], rxArchivo());
 
-    expect(rxLeerXlsx($this->archivo)['Solicitudes'])->toBe([['N.º', 'Texto']]);
+    expect(rxLeerXlsx(rxArchivo())['Solicitudes'])->toBe([['N.º', 'Texto']]);
 });
 
 test('un texto que empieza como fórmula se guarda como texto con apóstrofo', function (string $texto) {
-    (new ReporteSolicitudesExportador)->escribirXlsx([[1, $texto]], ['N.º', 'Dirección'], $this->archivo);
+    (new ReporteSolicitudesExportador)->escribirXlsx([[1, $texto]], ['N.º', 'Dirección'], rxArchivo());
 
-    expect(rxLeerXlsx($this->archivo)['Solicitudes'][1])->toBe([1, "'".$texto]);
+    expect(rxLeerXlsx(rxArchivo())['Solicitudes'][1])->toBe([1, "'".$texto]);
 })->with([
     'igual' => '=HYPERLINK("http://malo.test","clic")',
     'más' => '+57 300 000 0000',
@@ -157,10 +172,10 @@ test('escribe un archivo PDF en el destino', function () {
         ['N.º', 'Ciudadano'],
         rxResumen(1),
         rxFiltros(),
-        $this->archivo,
+        rxArchivo(),
     );
 
-    expect(file_get_contents($this->archivo, length: 5))->toBe('%PDF-');
+    expect(file_get_contents(rxArchivo(), length: 5))->toBe('%PDF-');
 });
 
 test('un texto que empieza por = + - @ sale tal cual en el PDF, como texto', function (string $texto) {
@@ -169,9 +184,9 @@ test('un texto que empieza por = + - @ sale tal cual en el PDF, como texto', fun
     expect($exportador->htmlPdf([[1, $texto]], ['N.º', 'Dirección'], rxResumen(1), rxFiltros()))
         ->toContain('<td>'.e($texto).'</td>');
 
-    $exportador->escribirPdf([[1, $texto]], ['N.º', 'Dirección'], rxResumen(1), rxFiltros(), $this->archivo);
+    $exportador->escribirPdf([[1, $texto]], ['N.º', 'Dirección'], rxResumen(1), rxFiltros(), rxArchivo());
 
-    expect(file_get_contents($this->archivo, length: 5))->toBe('%PDF-');
+    expect(file_get_contents(rxArchivo(), length: 5))->toBe('%PDF-');
 })->with([
     'igual' => '=HYPERLINK("http://malo.test","clic")',
     'más' => '+57 300 000 0000',

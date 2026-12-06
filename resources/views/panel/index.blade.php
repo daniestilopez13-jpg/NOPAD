@@ -22,10 +22,10 @@
                 ['Solicitudes atendidas', 'Revisa las fotos de la empresa y cierra la solicitud.', route('gestion.solicitudes.index', ['estado' => $atendida])],
                 ['Reporte de solicitudes', 'Consulta por fechas y estado cuántas solicitudes hubo y cómo se atendieron.', route('reportes.solicitudes.index')],
             ],
-            'operativo' => [
-                ['Trámites asignados y en ejecución', 'Los trámites que debe atender la empresa.', null],
-                ['Cambiar el estado de un trámite', 'Inicia, finaliza o cancela un trámite.', null],
-                ['Subir fotos del trámite', 'Adjunta las fotos del trabajo realizado.', null],
+             'operativo' => [
+                ['Trámites asignados y en ejecución', 'Los trámites que debe atender la empresa.', route('operativo.tramites.index')],
+                ['Cambiar el estado de un trámite', 'Inicia, finaliza o cancela un trámite.', route('operativo.tramites.index')],
+                ['Subir fotos del trámite', 'Adjunta las fotos del trabajo realizado.', route('operativo.tramites.index')],
             ],
             'administrador' => [
                 ['Ciudadanos', 'Crea, edita, activa e inactiva cuentas.', null],

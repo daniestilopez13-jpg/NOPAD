@@ -6,6 +6,8 @@ use App\Http\Controllers\EvidenciaCiudadanoController;
 use App\Http\Controllers\GestionSolicitudController;
 use App\Http\Controllers\GestionTramiteController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OperativoEvidenciaController;
+use App\Http\Controllers\OperativoTramiteController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\ReporteController;
@@ -67,6 +69,20 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::put('/tramites/{id}', [GestionTramiteController::class, 'update'])
             ->whereNumber('id')
             ->name('tramites.update');
+    });
+
+    // Trámites de la empresa: el operativo cambia su estado y sube fotos.
+    Route::middleware('rol:operativo')->prefix('operativo')->name('operativo.')->group(function () {
+        Route::get('/tramites', [OperativoTramiteController::class, 'index'])->name('tramites.index');
+        Route::get('/tramites/{id}', [OperativoTramiteController::class, 'show'])
+            ->whereNumber('id')
+            ->name('tramites.show');
+        Route::patch('/tramites/{id}/estado', [OperativoTramiteController::class, 'cambiarEstado'])
+            ->whereNumber('id')
+            ->name('tramites.estado');
+        Route::post('/tramites/{id}/evidencias', [OperativoEvidenciaController::class, 'store'])
+            ->whereNumber('id')
+            ->name('tramites.evidencias.store');
     });
 
     // Reporte de solicitudes: lo ven el gestor y el administrador.
