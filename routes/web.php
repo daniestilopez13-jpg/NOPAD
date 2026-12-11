@@ -15,6 +15,7 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\SolicitudController;
 use Illuminate\Support\Facades\Route;
 
+// Portada pública: la ve cualquiera, con o sin sesión.
 Route::get('/', function () {
     return view('welcome');
 });
@@ -31,8 +32,10 @@ Route::middleware('guest:ciudadano')->group(function () {
 // Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login; con la
 // cuenta inactivada, activa cierra la sesión y también manda al login.
 Route::middleware(['auth:ciudadano', 'activa'])->group(function () {
+    // Cerrar sesión: cualquier rol.
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    // Panel: cualquier rol; las tarjetas cambian según el rol (ver panel/index.blade.php).
     Route::get('/panel', [PanelController::class, 'index'])->name('panel');
 
     // Solicitudes del ciudadano (cada uno solo ve y maneja las suyas).

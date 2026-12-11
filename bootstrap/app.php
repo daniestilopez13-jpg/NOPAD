@@ -36,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'contrasena_ciudadano_confirmation',
         ]);
 
+        // Las peticiones a api/* o que piden JSON reciben el error en JSON, no la página de error.
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

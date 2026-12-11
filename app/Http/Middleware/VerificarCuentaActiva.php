@@ -23,11 +23,14 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class VerificarCuentaActiva
 {
+    /** Recibe LoginService, que cierra la sesión de la cuenta inactiva. */
     public function __construct(
         private LoginService $loginService,
     ) {}
 
     /**
+     * Revisa en cada petición que la cuenta de la sesión siga activa.
+     *
      * @param  Closure(Request): (Response)  $next
      * @return Response La respuesta de la ruta, o la redirección al login si la cuenta está inactiva.
      */
