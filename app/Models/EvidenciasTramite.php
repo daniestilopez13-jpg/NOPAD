@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Modelo de la tabla `t_evidencias_tramite` (fotos .jpg que sube la empresa).
  *
- * @property int         $id_evidencia_tramite
- * @property int         $id_tramite
- * @property string      $tipo_archivo
- * @property string      $ruta_archivo
- * @property string|null $descripcion      Máximo 250 caracteres.
+ * @property int $id_evidencia_tramite
+ * @property int $id_tramite
+ * @property string $tipo_archivo
+ * @property string $ruta_archivo
+ * @property string|null $descripcion Máximo 250 caracteres.
  */
 #[Table(name: 't_evidencias_tramite', key: 'id_evidencia_tramite', timestamps: false)]
 #[Fillable([
@@ -26,6 +26,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class EvidenciasTramite extends Model
 {
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

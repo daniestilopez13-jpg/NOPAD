@@ -12,15 +12,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Modelo de la tabla `t_solicitud`.
  *
- * @property int         $id_solicitud
- * @property int         $id_ciudadano
- * @property int         $id_residuo
- * @property string      $direccion
- * @property string      $hora_reporte
- * @property string|null $descripcion        Máximo 250 caracteres.
+ * @property int $id_solicitud
+ * @property int $id_ciudadano
+ * @property int $id_residuo
+ * @property string $direccion
+ * @property string $hora_reporte
+ * @property string|null $descripcion Máximo 250 caracteres.
  * @property string|null $upz
- * @property string      $prioridad          baja | media | alta
- * @property string      $estado_solicitud   pendiente | en_proceso | atendida | cerrada | cancelada
+ * @property string $prioridad baja | media | alta
+ * @property string $estado_solicitud pendiente | en_proceso | atendida | cerrada | cancelada
  */
 #[Table(name: 't_solicitud', key: 'id_solicitud', timestamps: false)]
 #[Fillable([
@@ -37,6 +37,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class Solicitud extends Model
 {
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

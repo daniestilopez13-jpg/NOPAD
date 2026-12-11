@@ -12,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Modelo de la tabla `t_tramite`. El plazo máximo (fecha_limite) es de 36 horas
  * desde fecha_creacion.
  *
- * @property int         $id_tramite
- * @property int         $id_solicitud
- * @property int         $id_empresas
+ * @property int $id_tramite
+ * @property int $id_solicitud
+ * @property int $id_empresas
  * @property string|null $observaciones
- * @property string      $estado_tramite  asignado | en_ejecucion | finalizado | cancelado
+ * @property string $estado_tramite asignado | en_ejecucion | finalizado | cancelado
  */
 #[Table(name: 't_tramite', key: 'id_tramite', timestamps: false)]
 #[Fillable([
@@ -29,6 +29,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Tramite extends Model
 {
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

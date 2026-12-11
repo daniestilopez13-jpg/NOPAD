@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Modelo de la tabla `t_calificacion_servicio` (una por solicitud).
  *
- * @property int         $id_calificacion
- * @property int         $id_solicitud
- * @property int         $puntuacion   De 1 a 5.
+ * @property int $id_calificacion
+ * @property int $id_solicitud
+ * @property int $puntuacion De 1 a 5.
  * @property string|null $comentario
  */
 #[Table(name: 't_calificacion_servicio', key: 'id_calificacion', timestamps: false)]
@@ -24,6 +24,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class CalificacionServicio extends Model
 {
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
