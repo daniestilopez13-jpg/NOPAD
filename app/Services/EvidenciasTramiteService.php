@@ -21,13 +21,14 @@ use Throwable;
  *
  *   - Solo las sube el rol operativo.
  *   - Solo mientras el trámite está vigente (asignado o en ejecución).
- *   - Debe ser una foto (jpg, jpeg o png) de máximo 5 MB.
+ *   - Debe ser una foto (jpg, jpeg o png) de máximo 20 MB (config/nopad.php).
  *   - Descripción máx. 250 caracteres.
  *   - La fecha de la evidencia no puede ser anterior a la fecha_creacion del trámite.
  *   - La ruta del archivo la genera este service al guardarlo.
  */
 class EvidenciasTramiteService
 {
+    /** Recibe los repositorios de evidencias del trámite, de trámites y de ciudadanos (para revisar el rol). */
     public function __construct(
         private EvidenciasTramiteRepositoryInterface $evidencias,
         private TramiteRepositoryInterface $tramites,
@@ -126,6 +127,9 @@ class EvidenciasTramiteService
     }
 
     /**
+     * Revisa que el archivo haya subido bien, que sea una foto jpg o png y que
+     * no pase del peso máximo. Se detiene en el primer problema.
+     *
      * @return array<string, string> Errores por campo (vacío si el archivo es válido).
      */
     private function validarArchivo(UploadedFile $archivo): array
@@ -134,6 +138,7 @@ class EvidenciasTramiteService
             return ['archivo' => 'No se pudo subir el archivo.'];
         }
 
+        // guessExtension() mira el contenido, no el nombre: un .pdf renombrado a .jpg no pasa.
         $extension = strtolower((string) $archivo->guessExtension());
 
         if (! in_array($extension, config('nopad.evidencia_extensiones'), true)) {

@@ -26,6 +26,7 @@ class CiudadanoService
      */
     private const OPCIONALES = ['telefono_ciudadano'];
 
+    /** Recibe los repositorios de ciudadanos y de roles. */
     public function __construct(
         private CiudadanoRepositoryInterface $ciudadanos,
         private RolRepositoryInterface $roles,
@@ -81,7 +82,7 @@ class CiudadanoService
      * @param  array<string, mixed>  $datos
      *
      * @throws ModelNotFoundException Si el ciudadano no existe.
-     * @throws ValidationException    Email repetido o rol inválido.
+     * @throws ValidationException Email repetido o rol inválido.
      */
     public function actualizar(int $idCiudadano, array $datos): Ciudadano
     {

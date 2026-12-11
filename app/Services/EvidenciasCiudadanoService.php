@@ -29,6 +29,7 @@ use Throwable;
  */
 class EvidenciasCiudadanoService
 {
+    /** Recibe los repositorios de evidencias del ciudadano y de solicitudes. */
     public function __construct(
         private EvidenciasCiudadanoRepositoryInterface $evidencias,
         private SolicitudRepositoryInterface $solicitudes,
@@ -157,6 +158,7 @@ class EvidenciasCiudadanoService
                 return ['archivo' => 'No se pudo subir el archivo.'];
             }
 
+            // guessExtension() mira el contenido, no el nombre: un .pdf renombrado a .jpg no pasa.
             $extension = strtolower((string) $archivo->guessExtension());
 
             if (! in_array($extension, config('nopad.evidencia_extensiones'), true)) {

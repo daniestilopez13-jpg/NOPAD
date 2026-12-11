@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class ResiduoService
 {
+    /** Recibe el repositorio de tipos de residuo. */
     public function __construct(
         private ResiduoRepositoryInterface $residuos,
     ) {}
@@ -28,6 +29,8 @@ class ResiduoService
     }
 
     /**
+     * Un tipo de residuo por su id.
+     *
      * @throws ModelNotFoundException Si no existe (Laravel responde 404).
      */
     public function obtener(int $idTipoResiduo): Residuo
@@ -37,6 +40,8 @@ class ResiduoService
     }
 
     /**
+     * Un tipo de residuo por su nombre exacto ("Ordinarios" o "Especiales").
+     *
      * @throws ModelNotFoundException Si no existe.
      */
     public function obtenerPorNombre(string $nombre): Residuo

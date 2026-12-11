@@ -17,6 +17,11 @@ class RecalcularPrioridades extends Command
 
     protected $description = 'Recalcula la prioridad de las solicitudes pendientes según su antigüedad';
 
+    /**
+     * Ejecuta el recálculo y muestra cuántas solicitudes cambiaron de prioridad.
+     *
+     * @return int Código de salida (0 = sin errores).
+     */
     public function handle(SolicitudService $solicitudes): int
     {
         $cambiadas = $solicitudes->recalcularPrioridades();
