@@ -9,8 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * Foto que la empresa (rol operativo) sube a un trámite: POST /operativo/tramites/{id}/evidencias
  *
  * Revisa solo el formato (una foto jpg o png, peso, descripción y fecha, que es
- * obligatoria y no puede ser futura). Que quien
- * sube sea un operativo activo y que la fecha no sea anterior a la creación del
+ * obligatoria y no puede ser futura). Que quien sube sea un operativo activo,
+ * que el trámite siga vigente y que la fecha no sea anterior a la creación del
  * trámite lo revisa EvidenciasTramiteService.
  */
 class EvidenciaTramiteRequest extends FormRequest
@@ -24,6 +24,9 @@ class EvidenciaTramiteRequest extends FormRequest
     }
 
     /**
+     * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
+     * formulario con los errores y el controller no llega a ejecutarse.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -33,6 +36,7 @@ class EvidenciaTramiteRequest extends FormRequest
                 'required',
                 'file',
                 'mimes:jpg,jpeg,png',
+                // La regla max de un archivo se mide en KB; config guarda bytes.
                 'max:'.intdiv((int) config('nopad.evidencia_max_bytes'), 1024),
             ],
             'descripcion' => ['nullable', 'string', 'max:'.config('nopad.evidencia_descripcion_max')],
@@ -41,6 +45,8 @@ class EvidenciaTramiteRequest extends FormRequest
     }
 
     /**
+     * Mensajes de error en español que ve el usuario (campo.regla => texto).
+     *
      * @return array<string, string>
      */
     public function messages(): array

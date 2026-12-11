@@ -30,6 +30,9 @@ class FiltroSolicitudesRequest extends FormRequest
     }
 
     /**
+     * Reglas de formato de cada campo. Si alguna falla, vuelve a $redirectRoute con
+     * los errores y el controller no llega a ejecutarse.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -40,6 +43,8 @@ class FiltroSolicitudesRequest extends FormRequest
     }
 
     /**
+     * Mensajes de error en español que ve el usuario (campo.regla => texto).
+     *
      * @return array<string, string>
      */
     public function messages(): array
