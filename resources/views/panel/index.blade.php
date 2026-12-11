@@ -28,7 +28,7 @@
                 ['Subir fotos del trámite', 'Adjunta las fotos del trabajo realizado.', route('operativo.tramites.index')],
             ],
             'administrador' => [
-                ['Ciudadanos', 'Crea, edita, activa e inactiva cuentas.', null],
+                ['Ciudadanos', 'Crea gestores y operativos, activa e inactiva cuentas.', route('admin.ciudadanos.index')],
                 ['Empresas recolectoras', 'Registra empresas y actualiza sus datos de contacto.', null],
                 ['Consultar roles', 'Revisa los roles del sistema.', null],
                 ['Reporte de solicitudes', 'Consulta por fechas y estado cuántas solicitudes hubo y cómo se atendieron.', route('reportes.solicitudes.index')],

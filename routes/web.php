@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminCiudadanoController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\EvidenciaCiudadanoController;
@@ -27,8 +28,9 @@ Route::middleware('guest:ciudadano')->group(function () {
     Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store');
 });
 
-// Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login.
-Route::middleware('auth:ciudadano')->group(function () {
+// Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login; con la
+// cuenta inactivada, activa cierra la sesión y también manda al login.
+Route::middleware(['auth:ciudadano', 'activa'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/panel', [PanelController::class, 'index'])->name('panel');
@@ -83,6 +85,19 @@ Route::middleware('auth:ciudadano')->group(function () {
         Route::post('/tramites/{id}/evidencias', [OperativoEvidenciaController::class, 'store'])
             ->whereNumber('id')
             ->name('tramites.evidencias.store');
+    });
+
+    // Cuentas que gestiona el administrador: listar, crear gestor u operativo, activar e inactivar.
+    Route::middleware('rol:administrador')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/ciudadanos', [AdminCiudadanoController::class, 'index'])->name('ciudadanos.index');
+        Route::get('/ciudadanos/crear', [AdminCiudadanoController::class, 'create'])->name('ciudadanos.create');
+        Route::post('/ciudadanos', [AdminCiudadanoController::class, 'store'])->name('ciudadanos.store');
+        Route::patch('/ciudadanos/{id}/activar', [AdminCiudadanoController::class, 'activar'])
+            ->whereNumber('id')
+            ->name('ciudadanos.activar');
+        Route::delete('/ciudadanos/{id}', [AdminCiudadanoController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('ciudadanos.destroy');
     });
 
     // Reporte de solicitudes: lo ven el gestor y el administrador.

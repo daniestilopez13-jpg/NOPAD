@@ -68,7 +68,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
             ->get();
     }
 
-    public function buscar(?string $termino, int $perPage = 15): LengthAwarePaginator
+    public function buscar(?string $termino, int $perPage = 15, ?int $estado = null): LengthAwarePaginator
     {
         $termino = trim((string) $termino);
 
@@ -85,6 +85,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
                         ->orWhere('telefono_ciudadano', 'like', $like);
                 });
             })
+            ->when($estado !== null, fn (Builder $q) => $q->where('estado_ciudadano', $estado))
             ->orderBy('apellido_ciudadano')
             ->orderBy('nombre_ciudadano')
             ->paginate($perPage)

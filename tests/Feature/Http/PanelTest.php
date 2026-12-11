@@ -71,6 +71,14 @@ test('el operativo tiene un enlace a su bandeja de trámites', function () {
         ->assertSee('Los trámites que debe atender la empresa.');
 });
 
+test('el administrador tiene un enlace a las cuentas', function () {
+    $this->actingAs(ciudadanoConRol('administrador'), 'ciudadano')
+        ->get(route('panel'))
+        ->assertOk()
+        ->assertSee('href="'.route('admin.ciudadanos.index').'" class="tarjeta-accion"', false)
+        ->assertSee('Crea gestores y operativos, activa e inactiva cuentas.');
+});
+
 test('lo que aún no existe se muestra como Próximamente y sin enlace', function (string $rol, int $proximamente) {
     $html = $this->actingAs(ciudadanoConRol($rol), 'ciudadano')
         ->get(route('panel'))
@@ -83,7 +91,7 @@ test('lo que aún no existe se muestra como Próximamente y sin enlace', functio
     'ciudadano' => ['ciudadano', 1],
     'gestor' => ['gestor', 0],
     'operativo' => ['operativo', 0],
-    'administrador' => ['administrador', 3],
+    'administrador' => ['administrador', 2],
 ]);
 
 test('una cuenta sin rol válido ve el aviso y ninguna tarjeta', function () {
