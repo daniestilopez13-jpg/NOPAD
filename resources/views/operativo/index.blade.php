@@ -1,3 +1,9 @@
+{{--
+    Bandeja del operativo (GET /operativo/tramites). Solo rol operativo.
+    Trámites asignados o en ejecución de las solicitudes en proceso, la más
+    antigua primero. Recibe $tramites, cada uno con su solicitud (y residuo) y
+    su empresa ya cargados, para no hacer una consulta por fila.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Trámites en curso')

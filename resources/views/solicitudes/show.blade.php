@@ -1,3 +1,10 @@
+{{--
+    Detalle de una solicitud propia (GET /solicitudes/{id}). Solo ciudadano.
+    Datos, trámite más reciente, fotos, formulario para subir más mientras
+    queden cupos y la calificación del servicio (solicitudes._calificacion).
+    Recibe: $solicitud, $maxFotos y $bytesGuardados (para avisar en el
+    navegador antes de pasar el peso máximo).
+--}}
 @extends('layouts.app')
 
 @section('titulo', "Solicitud #{$solicitud->id_solicitud}")
@@ -6,6 +13,7 @@
     @php
         $pendiente = $solicitud->estado_solicitud === config('nopad.estado_solicitud.pendiente');
         $disponibles = max(0, $maxFotos - $solicitud->evidencias->count());
+        // Si hubo reasignaciones, se muestra el trámite más reciente.
         $tramite = $solicitud->tramites->sortByDesc('fecha_creacion')->first();
         $disco = \Illuminate\Support\Facades\Storage::disk(config('nopad.evidencias_disco'));
     @endphp

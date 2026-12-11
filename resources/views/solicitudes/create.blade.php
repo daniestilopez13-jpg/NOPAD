@@ -1,3 +1,8 @@
+{{--
+    Formulario de solicitud nueva (GET /solicitudes/crear). Solo ciudadano.
+    La solicitud y sus fotos se envían juntas en un solo formulario.
+    Recibe: $residuos y $upzs (los usa solicitudes._form).
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Nueva solicitud')
