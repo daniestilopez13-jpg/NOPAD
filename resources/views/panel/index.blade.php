@@ -1,3 +1,9 @@
+{{--
+    Panel de inicio tras el login (GET /panel). Lo ven todos los roles.
+    Saluda a la persona y muestra las tarjetas de su rol; si la cuenta no
+    tiene un rol conocido, muestra un aviso en vez de tarjetas.
+    Recibe: $ciudadano (la cuenta de la sesión) y $rol (nombre del rol).
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Panel')
