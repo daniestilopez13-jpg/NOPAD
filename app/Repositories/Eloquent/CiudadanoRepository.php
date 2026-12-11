@@ -73,11 +73,15 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
     }
 
     /**
+     * Filtro opcional por estado: con $estado solo trae las cuentas activas o
+     * las inactivas; con null trae todas.
+     *
      * SELECT * FROM t_ciudadano
-     *  [WHERE nombre_ciudadano LIKE ? OR apellido_ciudadano LIKE ? OR email_ciudadano LIKE ? OR telefono_ciudadano LIKE ?]
+     *  [WHERE (nombre_ciudadano LIKE ? OR apellido_ciudadano LIKE ? OR email_ciudadano LIKE ? OR telefono_ciudadano LIKE ?)]
+     *  [AND estado_ciudadano = ?]
      *  ORDER BY apellido_ciudadano, nombre_ciudadano LIMIT ? OFFSET ?;
      */
-    public function buscar(?string $termino, int $perPage = 15): LengthAwarePaginator
+    public function buscar(?string $termino, int $perPage = 15, ?int $estado = null): LengthAwarePaginator
     {
         $termino = trim((string) $termino);
 
@@ -94,6 +98,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
                         ->orWhere('telefono_ciudadano', 'like', $like);
                 });
             })
+            ->when($estado !== null, fn (Builder $q) => $q->where('estado_ciudadano', $estado))
             ->orderBy('apellido_ciudadano')
             ->orderBy('nombre_ciudadano')
             ->paginate($perPage)

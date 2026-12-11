@@ -37,11 +37,13 @@ interface CiudadanoRepositoryInterface extends BaseRepositoryInterface
     public function porEstado(int $estado): Collection;
 
     /**
-     * Búsqueda paginada por nombre, apellido, email o teléfono.
+     * Búsqueda paginada por nombre, apellido, email o teléfono, con filtro
+     * opcional por estado.
      *
+     * @param  int|null  $estado  1 activos, 0 inactivos, null todos.
      * @return LengthAwarePaginator<int, Ciudadano>
      */
-    public function buscar(?string $termino, int $perPage = 15): LengthAwarePaginator;
+    public function buscar(?string $termino, int $perPage = 15, ?int $estado = null): LengthAwarePaginator;
 
     /** Borrado lógico: cambia `estado_ciudadano` (1 activo, 0 inactivo). */
     public function cambiarEstado(int $idCiudadano, int $estado): Ciudadano;

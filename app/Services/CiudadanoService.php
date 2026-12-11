@@ -34,12 +34,13 @@ class CiudadanoService
 
     /**
      * Listado paginado con búsqueda por nombre, apellido, email o teléfono.
+     * Si se indica estado (1 activos, 0 inactivos) solo trae esas cuentas.
      *
      * @return LengthAwarePaginator<int, Ciudadano>
      */
-    public function listar(?string $termino = null, int $perPage = 15): LengthAwarePaginator
+    public function listar(?string $termino = null, int $perPage = 15, ?int $estado = null): LengthAwarePaginator
     {
-        return $this->ciudadanos->buscar($termino, $perPage);
+        return $this->ciudadanos->buscar($termino, $perPage, $estado);
     }
 
     /**
@@ -73,6 +74,34 @@ class CiudadanoService
 
         // El cast 'hashed' del modelo cifra la contraseña al guardar.
         return $this->ciudadanos->create($datos);
+    }
+
+    /**
+     * Registro hecho por el administrador. Regla de negocio: el administrador
+     * solo crea cuentas de gestor u operativo (los ciudadanos se registran
+     * solos y no se crean otros administradores). La cuenta queda activa
+     * aunque se envíe otro estado.
+     *
+     * @param  array<string, mixed>  $datos
+     * @return Ciudadano La cuenta creada.
+     *
+     * @throws ValidationException Rol no permitido, email repetido o rol inactivo.
+     */
+    public function registrarPersonal(array $datos): Ciudadano
+    {
+        $rolesPermitidos = [config('nopad.rol_gestor_id'), config('nopad.rol_operativo_id')];
+
+        // Sin este control un rol vacío caería en el rol ciudadano por defecto de registrar().
+        if (! isset($datos['id_rol']) || ! in_array((int) $datos['id_rol'], $rolesPermitidos, true)) {
+            throw ValidationException::withMessages([
+                'id_rol' => 'El administrador solo puede crear cuentas de gestor u operativo.',
+            ]);
+        }
+
+        $datos['id_rol'] = (int) $datos['id_rol'];
+        unset($datos['estado_ciudadano']);
+
+        return $this->registrar($datos);
     }
 
     /**
@@ -111,6 +140,28 @@ class CiudadanoService
     public function inactivar(int $idCiudadano): Ciudadano
     {
         return $this->ciudadanos->cambiarEstado($idCiudadano, config('nopad.estado_inactivo'));
+    }
+
+    /**
+     * Borrado lógico hecho por el administrador. Regla de negocio: no puede
+     * inactivar su propia cuenta, porque se quedaría sin acceso al sistema.
+     *
+     * @param  int  $idCiudadano  Cuenta que se inactiva.
+     * @param  int  $idAdministrador  Administrador con sesión abierta.
+     * @return Ciudadano La cuenta ya inactiva.
+     *
+     * @throws ValidationException Si intenta inactivar su propia cuenta.
+     * @throws ModelNotFoundException Si la cuenta no existe.
+     */
+    public function inactivarPorAdministrador(int $idCiudadano, int $idAdministrador): Ciudadano
+    {
+        if ($idCiudadano === $idAdministrador) {
+            throw ValidationException::withMessages([
+                'cuenta' => 'No puedes inactivar tu propia cuenta.',
+            ]);
+        }
+
+        return $this->inactivar($idCiudadano);
     }
 
     /**
