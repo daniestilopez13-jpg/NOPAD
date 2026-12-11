@@ -28,8 +28,9 @@ Route::middleware('guest:ciudadano')->group(function () {
     Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store');
 });
 
-// Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login.
-Route::middleware('auth:ciudadano')->group(function () {
+// Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login; con la
+// cuenta inactivada, activa cierra la sesión y también manda al login.
+Route::middleware(['auth:ciudadano', 'activa'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/panel', [PanelController::class, 'index'])->name('panel');

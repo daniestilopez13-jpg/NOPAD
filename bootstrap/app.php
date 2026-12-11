@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ErrorController;
+use App\Http\Middleware\VerificarCuentaActiva;
 use App\Http\Middleware\VerificarRol;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -22,8 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Permisos por rol: ->middleware('rol:gestor,administrador').
+        // Cuenta activa en cada petición con sesión: ->middleware(['auth:ciudadano', 'activa']).
         $middleware->alias([
             'rol' => VerificarRol::class,
+            'activa' => VerificarCuentaActiva::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
