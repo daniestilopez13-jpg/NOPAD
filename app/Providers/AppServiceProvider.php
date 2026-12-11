@@ -6,10 +6,17 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * Configuración general de la aplicación al arrancar.
+ *
+ * Hoy solo define a dónde se redirige según haya o no sesión abierta. Los
+ * repositorios se registran aparte, en RepositoryServiceProvider.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Registra servicios en el contenedor de Laravel. NOPAD no necesita
+     * ninguno aquí.
      */
     public function register(): void
     {
@@ -17,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Se ejecuta al arrancar la aplicación, después de registrar todo.
      */
     public function boot(): void
     {
@@ -29,8 +36,8 @@ class AppServiceProvider extends ServiceProvider
      *   - auth:ciudadano sin sesión abierta -> pantalla de login.
      *   - guest:ciudadano con sesión abierta (por ejemplo, entra a /login) -> panel.
      *
-     * Las rutas nombradas 'login' y 'panel' se crean al hacer los controllers.
-     * Los closures se evalúan solo cuando ocurre la redirección.
+     * Usa las rutas nombradas 'login' y 'panel' de routes/web.php. Los
+     * closures se evalúan solo cuando ocurre la redirección.
      */
     private function configurarRedireccionesDeSesion(): void
     {
