@@ -19,12 +19,15 @@ use Illuminate\Http\RedirectResponse;
  */
 class CalificacionController extends Controller
 {
+    /** Recibe el Service de calificaciones. */
     public function __construct(
         private CalificacionServicioService $calificacionService,
     ) {}
 
     /**
      * POST /solicitudes/{id}/calificacion
+     *
+     * Guarda la calificación y vuelve al detalle de la solicitud con un mensaje.
      */
     public function store(CalificacionRequest $request, int $id): RedirectResponse
     {

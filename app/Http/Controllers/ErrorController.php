@@ -44,6 +44,13 @@ class ErrorController extends Controller
         };
     }
 
+    /**
+     * GET /error/{codigo}
+     *
+     * Muestra la página de error con el título y el mensaje del código, la
+     * referencia del log (solo en 5xx) y un enlace para volver. Responde con
+     * ese mismo código HTTP.
+     */
     public function mostrar(Request $request, int $codigo): Response
     {
         $codigo = self::normalizar($codigo);

@@ -18,6 +18,7 @@ use Illuminate\Support\Arr;
  */
 class GestionTramiteController extends Controller
 {
+    /** Recibe el Service de trámites. */
     public function __construct(
         private TramiteService $tramiteService,
     ) {}
@@ -25,6 +26,7 @@ class GestionTramiteController extends Controller
     /**
      * POST /gestion/solicitudes/{id}/tramites
      *
+     * Asigna la solicitud a una empresa y vuelve al detalle con un mensaje.
      * Sin empresa elegida, el Service usa la empresa por defecto del tipo de residuo.
      */
     public function store(AsignarTramiteRequest $request, int $id): RedirectResponse
@@ -44,6 +46,9 @@ class GestionTramiteController extends Controller
 
     /**
      * PUT /gestion/tramites/{id}
+     *
+     * Pasa el trámite vigente a otra empresa (vuelve a 'asignado') y regresa al
+     * detalle de su solicitud con un mensaje.
      */
     public function update(ReasignarTramiteRequest $request, int $id): RedirectResponse
     {
@@ -58,6 +63,7 @@ class GestionTramiteController extends Controller
             ->with('success', 'El trámite pasó a la empresa nueva.');
     }
 
+    /** Id del gestor de la sesión: nunca se toma de la URL ni del formulario. */
     private function idGestor(Request $request): int
     {
         return (int) $request->user('ciudadano')->id_ciudadano;

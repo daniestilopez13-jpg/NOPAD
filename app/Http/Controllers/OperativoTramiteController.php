@@ -17,6 +17,7 @@ use Illuminate\View\View;
  */
 class OperativoTramiteController extends Controller
 {
+    /** Recibe el Service de trámites. */
     public function __construct(private TramiteService $tramiteService) {}
 
     /**
@@ -32,6 +33,9 @@ class OperativoTramiteController extends Controller
 
     /**
      * GET /operativo/tramites/{id}
+     *
+     * Detalle del trámite con su solicitud y sus fotos. $vigente le dice a la
+     * vista si muestra los botones de estado y el formulario de fotos.
      */
     public function show(int $id): View
     {
@@ -46,6 +50,9 @@ class OperativoTramiteController extends Controller
 
     /**
      * PATCH /operativo/tramites/{id}/estado
+     *
+     * Cambia el estado con el operativo de la sesión y vuelve al detalle con un
+     * mensaje según el estado nuevo. Un paso no permitido vuelve con el error.
      */
     public function cambiarEstado(CambiarEstadoTramiteRequest $request, int $id): RedirectResponse
     {
@@ -67,6 +74,8 @@ class OperativoTramiteController extends Controller
     }
 
     /**
+     * Estados en los que el trámite sigue en curso (asignado o en ejecución).
+     *
      * @return array<int, string>
      */
     private function estadosVigentes(): array

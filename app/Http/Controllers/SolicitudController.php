@@ -25,6 +25,7 @@ use Illuminate\View\View;
  */
 class SolicitudController extends Controller
 {
+    /** Recibe los Services de solicitudes, tipos de residuo y fotos del ciudadano. */
     public function __construct(
         private SolicitudService $solicitudService,
         private ResiduoService $residuoService,
@@ -33,6 +34,8 @@ class SolicitudController extends Controller
 
     /**
      * GET /solicitudes
+     *
+     * Las solicitudes del ciudadano de la sesión, las más recientes primero.
      */
     public function index(Request $request): View
     {
@@ -43,6 +46,8 @@ class SolicitudController extends Controller
 
     /**
      * GET /solicitudes/crear
+     *
+     * Formulario de solicitud nueva, con los tipos de residuo y las UPZ.
      */
     public function create(): View
     {
@@ -82,6 +87,10 @@ class SolicitudController extends Controller
 
     /**
      * GET /solicitudes/{id}
+     *
+     * Detalle de una solicitud propia (403 si es de otro ciudadano). Lleva el
+     * máximo de fotos y el peso ya guardado para avisar en el navegador antes
+     * de subir más.
      */
     public function show(Request $request, int $id): View
     {
@@ -96,6 +105,9 @@ class SolicitudController extends Controller
 
     /**
      * GET /solicitudes/{id}/editar
+     *
+     * Formulario para editar una solicitud propia. Que siga pendiente se revisa
+     * al guardar.
      */
     public function edit(Request $request, int $id): View
     {
@@ -109,6 +121,9 @@ class SolicitudController extends Controller
 
     /**
      * PUT /solicitudes/{id}
+     *
+     * Guarda los cambios (solo si es propia y sigue pendiente) y vuelve al
+     * detalle con un mensaje.
      */
     public function update(SolicitudRequest $request, int $id): RedirectResponse
     {
@@ -120,6 +135,8 @@ class SolicitudController extends Controller
 
     /**
      * DELETE /solicitudes/{id} (borrado lógico: queda cancelada).
+     *
+     * Solo si es propia y sigue pendiente; vuelve al listado con un mensaje.
      */
     public function destroy(Request $request, int $id): RedirectResponse
     {
@@ -142,6 +159,7 @@ class SolicitudController extends Controller
         ];
     }
 
+    /** Id del ciudadano de la sesión: nunca se toma de la URL ni del formulario. */
     private function idCiudadano(Request $request): int
     {
         return (int) $request->user('ciudadano')->id_ciudadano;

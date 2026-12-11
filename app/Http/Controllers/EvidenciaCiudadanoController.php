@@ -12,12 +12,16 @@ use Illuminate\Http\RedirectResponse;
  */
 class EvidenciaCiudadanoController extends Controller
 {
+    /** Recibe el Service de las fotos del ciudadano. */
     public function __construct(
         private EvidenciasCiudadanoService $evidenciasService,
     ) {}
 
     /**
      * POST /solicitudes/{id}/evidencias
+     *
+     * Guarda las fotos elegidas (todas o ninguna) y vuelve al detalle con un
+     * mensaje que dice cuántas se agregaron.
      */
     public function store(EvidenciaCiudadanoRequest $request, int $id): RedirectResponse
     {
