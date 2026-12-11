@@ -21,7 +21,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
 
-
 beforeEach(function () {
     config([
         'nopad.estado_activo' => 1,
@@ -185,10 +184,57 @@ test('inactivar y activar cambian el estado', function () {
 test('listar delega la búsqueda al repositorio', function () {
     $pagina = new LengthAwarePaginator([], 0, 15);
     $ciudadanos = mockCiudadanos();
-    $ciudadanos->shouldReceive('buscar')->with('ana', 15)->once()->andReturn($pagina);
+    $ciudadanos->shouldReceive('buscar')->with('ana', 15, null)->once()->andReturn($pagina);
 
     expect(servicioCiudadanos($ciudadanos)->listar('ana'))->toBe($pagina);
 });
+
+test('listar pasa el filtro de estado al repositorio', function () {
+    $pagina = new LengthAwarePaginator([], 0, 15);
+    $ciudadanos = mockCiudadanos();
+    $ciudadanos->shouldReceive('buscar')->with(null, 15, 0)->once()->andReturn($pagina);
+
+    expect(servicioCiudadanos($ciudadanos)->listar(estado: 0))->toBe($pagina);
+});
+
+test('registrarPersonal crea gestores y operativos activos', function (int $idRol) {
+    config(['nopad.rol_gestor_id' => 2, 'nopad.rol_operativo_id' => 4]);
+
+    $roles = mockRolesCiudadano();
+    $roles->shouldReceive('find')->with($idRol)->andReturn(new Rol(['nombre_rol' => 'personal', 'estado_rol' => 1]));
+
+    $ciudadanos = mockCiudadanos();
+    $ciudadanos->shouldReceive('create')->once()
+        ->withArgs(fn (array $d) => $d['id_rol'] === $idRol && $d['estado_ciudadano'] === 1)
+        ->andReturn(new Ciudadano);
+
+    servicioCiudadanos($ciudadanos, $roles)
+        ->registrarPersonal(datosCiudadano(['id_rol' => $idRol, 'estado_ciudadano' => 0]));
+})->with(['gestor' => 2, 'operativo' => 4]);
+
+test('registrarPersonal rechaza ciudadano, administrador o rol vacío', function (?int $idRol) {
+    config(['nopad.rol_gestor_id' => 2, 'nopad.rol_operativo_id' => 4]);
+
+    $ciudadanos = mockCiudadanos();
+    $ciudadanos->shouldNotReceive('create');
+
+    servicioCiudadanos($ciudadanos)->registrarPersonal(datosCiudadano(['id_rol' => $idRol]));
+})->with(['ciudadano' => 1, 'administrador' => 3, 'sin rol' => null])
+    ->throws(ValidationException::class, 'El administrador solo puede crear cuentas de gestor u operativo.');
+
+test('inactivarPorAdministrador inactiva otra cuenta', function () {
+    $ciudadanos = mockCiudadanos();
+    $ciudadanos->shouldReceive('cambiarEstado')->with(7, 0)->once()->andReturn(new Ciudadano);
+
+    servicioCiudadanos($ciudadanos)->inactivarPorAdministrador(7, 3);
+});
+
+test('inactivarPorAdministrador no deja inactivar la propia cuenta', function () {
+    $ciudadanos = mockCiudadanos();
+    $ciudadanos->shouldNotReceive('cambiarEstado');
+
+    servicioCiudadanos($ciudadanos)->inactivarPorAdministrador(3, 3);
+})->throws(ValidationException::class, 'No puedes inactivar tu propia cuenta.');
 
 test('obtener carga el rol del ciudadano', function () {
     $ciudadano = new Ciudadano;
