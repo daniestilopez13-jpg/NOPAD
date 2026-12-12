@@ -9,7 +9,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Usuarios de prueba para entrar con cada rol sin crearlos a mano.
  *
- *   php artisan db:seed --class=UsuariosPruebaSeeder
+ *   php artisan db:seed                               (lo llama DatabaseSeeder)
+ *   php artisan db:seed --class=UsuariosPruebaSeeder  (solo este)
  *
  * | Rol           | Email                     | Contraseña              |
  * |---------------|---------------------------|-------------------------|
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * Se puede correr varias veces: si el email ya existe, ese usuario se deja como
  * está (no se cambia su rol ni su contraseña). Crea los usuarios con
  * CiudadanoService::registrar, que valida y cifra la contraseña. En producción
- * no hace nada. No está en DatabaseSeeder: se corre solo con --class.
+ * no hace nada.
  */
 class UsuariosPruebaSeeder extends Seeder
 {
