@@ -27,13 +27,16 @@ class AsignarTramiteRequest extends FormRequest
      * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
      * formulario con los errores y el controller no llega a ejecutarse.
      *
+     * encoding:UTF-8 frena el texto mal codificado: MySQL no lo guarda y sin
+     * esta regla terminaría en un error 500.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'id_empresas' => ['nullable', 'integer'],
-            'observaciones' => ['nullable', 'string', 'max:500'],
+            'observaciones' => ['nullable', 'string', 'encoding:UTF-8', 'max:500'],
             'fecha_limite' => ['nullable', 'date'],
         ];
     }
@@ -47,6 +50,7 @@ class AsignarTramiteRequest extends FormRequest
     {
         return [
             'id_empresas.integer' => 'Elige una empresa de la lista.',
+            'observaciones.encoding' => 'El texto tiene caracteres no válidos. Escríbelo de nuevo.',
             'observaciones.max' => 'Las observaciones no pueden tener más de :max caracteres.',
             'fecha_limite.date' => 'Escribe una fecha límite válida.',
         ];

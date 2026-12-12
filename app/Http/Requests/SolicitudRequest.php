@@ -28,15 +28,18 @@ class SolicitudRequest extends FormRequest
      * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
      * formulario con los errores y el controller no llega a ejecutarse.
      *
+     * encoding:UTF-8 frena el texto mal codificado: MySQL no lo guarda y sin
+     * esta regla terminaría en un error 500.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'id_residuo' => ['required', 'integer'],
-            'direccion' => ['required', 'string', 'max:150'],
+            'direccion' => ['required', 'string', 'encoding:UTF-8', 'max:150'],
             'upz' => ['required', 'string', Rule::in(config('nopad.upz_chapinero'))],
-            'descripcion' => ['nullable', 'string', 'max:'.config('nopad.solicitud_descripcion_max')],
+            'descripcion' => ['nullable', 'string', 'encoding:UTF-8', 'max:'.config('nopad.solicitud_descripcion_max')],
         ];
     }
 
@@ -51,9 +54,11 @@ class SolicitudRequest extends FormRequest
             'id_residuo.required' => 'Elige el tipo de residuo.',
             'id_residuo.integer' => 'Elige un tipo de residuo de la lista.',
             'direccion.required' => 'Escribe la dirección.',
+            'direccion.encoding' => 'El texto tiene caracteres no válidos. Escríbelo de nuevo.',
             'direccion.max' => 'La dirección no puede tener más de :max caracteres.',
             'upz.required' => 'Elige la UPZ.',
             'upz.in' => 'Elige una UPZ de la lista.',
+            'descripcion.encoding' => 'El texto tiene caracteres no válidos. Escríbelo de nuevo.',
             'descripcion.max' => 'La descripción no puede tener más de :max caracteres.',
         ];
     }
