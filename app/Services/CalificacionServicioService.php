@@ -8,6 +8,7 @@ use App\Repositories\Contracts\CalificacionServicioRepositoryInterface;
 use App\Repositories\Contracts\SolicitudRepositoryInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,6 +21,9 @@ use Illuminate\Validation\ValidationException;
  */
 class CalificacionServicioService
 {
+    /** Error que ve el ciudadano si la solicitud ya tiene calificación. */
+    private const YA_CALIFICADA = 'Esta solicitud ya fue calificada.';
+
     /** Recibe los repositorios de calificaciones y de solicitudes. */
     public function __construct(
         private CalificacionServicioRepositoryInterface $calificaciones,
@@ -39,6 +43,10 @@ class CalificacionServicioService
 
     /**
      * Califica una solicitud cerrada.
+     *
+     * Con un doble clic, las dos peticiones pueden pasar la revisión de "ya fue
+     * calificada" antes de que alguna guarde. La restricción UNIQUE de la tabla
+     * frena la segunda, que recibe el mismo error de validación.
      *
      * @param  array<string, mixed>  $datos  'puntuacion' y, opcional, 'comentario'.
      *
@@ -61,7 +69,7 @@ class CalificacionServicioService
         if ($solicitud->estado_solicitud !== config('nopad.estado_solicitud.cerrada')) {
             $errores['id_solicitud'] = 'Solo se puede calificar una solicitud cerrada.';
         } elseif ($this->calificaciones->existeParaSolicitud($idSolicitud)) {
-            $errores['id_solicitud'] = 'Esta solicitud ya fue calificada.';
+            $errores['id_solicitud'] = self::YA_CALIFICADA;
         }
 
         // filter_var acepta "4" (así llega del formulario) y rechaza "4.5" o "abc".
@@ -86,12 +94,16 @@ class CalificacionServicioService
             throw ValidationException::withMessages($errores);
         }
 
-        return $this->calificaciones->create([
-            'id_solicitud' => $idSolicitud,
-            'puntuacion' => $puntuacion,
-            'comentario' => $datos['comentario'] ?? null,
-            'fecha_calificacion' => now()->toDateString(),
-        ]);
+        try {
+            return $this->calificaciones->create([
+                'id_solicitud' => $idSolicitud,
+                'puntuacion' => $puntuacion,
+                'comentario' => $datos['comentario'] ?? null,
+                'fecha_calificacion' => now()->toDateString(),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['id_solicitud' => self::YA_CALIFICADA]);
+        }
     }
 
     /**

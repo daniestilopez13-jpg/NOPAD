@@ -18,6 +18,11 @@
 @if ($cerrada)
     <h2>Calificación del servicio</h2>
 
+    {{-- Va fuera del @if: tras un doble clic la solicitud ya está calificada y el formulario no se muestra. --}}
+    @error('id_solicitud')
+        <p class="alerta error">{{ $message }}</p>
+    @enderror
+
     @if ($calificacion)
         <dl class="detalle">
             <dt>Tu puntuación</dt>
@@ -32,10 +37,6 @@
         </dl>
     @else
         <p>Tu solicitud ya está cerrada. Cuéntanos cómo fue el servicio.</p>
-
-        @error('id_solicitud')
-            <p class="alerta error">{{ $message }}</p>
-        @enderror
 
         <form method="POST" action="{{ route('solicitudes.calificacion.store', $solicitud->id_solicitud) }}">
             @csrf
