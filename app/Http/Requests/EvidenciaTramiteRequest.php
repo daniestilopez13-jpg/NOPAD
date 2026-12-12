@@ -27,6 +27,9 @@ class EvidenciaTramiteRequest extends FormRequest
      * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
      * formulario con los errores y el controller no llega a ejecutarse.
      *
+     * encoding:UTF-8 frena el texto mal codificado: MySQL no lo guarda y sin
+     * esta regla terminaría en un error 500.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -39,7 +42,7 @@ class EvidenciaTramiteRequest extends FormRequest
                 // La regla max de un archivo se mide en KB; config guarda bytes.
                 'max:'.intdiv((int) config('nopad.evidencia_max_bytes'), 1024),
             ],
-            'descripcion' => ['nullable', 'string', 'max:'.config('nopad.evidencia_descripcion_max')],
+            'descripcion' => ['nullable', 'string', 'encoding:UTF-8', 'max:'.config('nopad.evidencia_descripcion_max')],
             'fecha_evidencia' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
         ];
     }
@@ -59,6 +62,7 @@ class EvidenciaTramiteRequest extends FormRequest
             'archivo.max' => 'La foto no puede pesar más de '
                 .(config('nopad.evidencia_max_bytes') / 1024 / 1024).' MB.',
             'descripcion.string' => 'Escribe la descripción como texto.',
+            'descripcion.encoding' => 'El texto tiene caracteres no válidos. Escríbelo de nuevo.',
             'descripcion.max' => 'La descripción no puede superar '
                 .config('nopad.evidencia_descripcion_max').' caracteres.',
             'fecha_evidencia.required' => 'Escribe la fecha de la foto.',
