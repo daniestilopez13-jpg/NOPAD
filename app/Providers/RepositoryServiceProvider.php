@@ -29,7 +29,11 @@ use Illuminate\Support\ServiceProvider;
  */
 class RepositoryServiceProvider extends ServiceProvider
 {
-    /** @var array<class-string, class-string> */
+    /**
+     * Interfaz => implementación. Laravel lee esta propiedad y registra cada par.
+     *
+     * @var array<class-string, class-string>
+     */
     public array $bindings = [
         RolRepositoryInterface::class => RolRepository::class,
         CiudadanoRepositoryInterface::class => CiudadanoRepository::class,

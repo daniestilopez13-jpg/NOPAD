@@ -1,3 +1,15 @@
+{{--
+    Detalle de una solicitud para el gestor (GET /gestion/solicitudes/{id}).
+
+    Muestra los datos de la solicitud (con email y teléfono del ciudadano, que
+    el gestor necesita para contactarlo), las fotos del ciudadano, los trámites
+    y las fotos de la empresa del último trámite. Las acciones dependen del estado:
+      - pendiente:       asignar a una empresa o cancelar.
+      - trámite vigente: reasignar a otra empresa.
+      - atendida:        cerrar.
+    Recibe: $solicitud, $tramiteVigente, $ultimoTramite, $fotosEmpresa y
+    $empresas (las que recolectan el tipo de residuo de la solicitud).
+--}}
 @extends('layouts.app')
 
 @section('titulo', "Solicitud #{$solicitud->id_solicitud}")
@@ -187,6 +199,7 @@
                     <select id="id_empresas" name="id_empresas" required>
                         <option value="">Seleccione una empresa</option>
                         @foreach ($empresas as $empresa)
+                            {{-- La empresa actual no se ofrece: el Service exige que la nueva sea distinta. --}}
                             @continue((int) $empresa->id_empresas === (int) $tramiteVigente->id_empresas)
                             <option value="{{ $empresa->id_empresas }}"
                                 @selected((string) old('id_empresas') === (string) $empresa->id_empresas)>

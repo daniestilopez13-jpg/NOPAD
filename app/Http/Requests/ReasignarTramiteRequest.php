@@ -23,6 +23,9 @@ class ReasignarTramiteRequest extends FormRequest
     }
 
     /**
+     * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
+     * formulario con los errores y el controller no llega a ejecutarse.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -34,6 +37,8 @@ class ReasignarTramiteRequest extends FormRequest
     }
 
     /**
+     * Mensajes de error en español que ve el usuario (campo.regla => texto).
+     *
      * @return array<string, string>
      */
     public function messages(): array

@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
  */
 class RolService
 {
+    /** Recibe el repositorio de roles. */
     public function __construct(
         private RolRepositoryInterface $roles,
     ) {}
@@ -64,7 +65,7 @@ class RolService
      * @param  array<string, mixed>  $datos
      *
      * @throws ModelNotFoundException Si el rol no existe.
-     * @throws ValidationException    Nombre repetido.
+     * @throws ValidationException Nombre repetido.
      */
     public function actualizar(int $idRol, array $datos): Rol
     {
@@ -97,6 +98,8 @@ class RolService
     }
 
     /**
+     * Regla que depende de la base de datos: el nombre del rol no puede repetirse.
+     *
      * @param  array<string, mixed>  $datos
      * @param  int|null  $exceptoId  Rol que se edita (se excluye de los repetidos).
      *

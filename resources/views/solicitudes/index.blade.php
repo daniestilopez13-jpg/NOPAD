@@ -1,3 +1,7 @@
+{{--
+    Solicitudes del ciudadano de la sesión (GET /solicitudes), las más
+    recientes primero. Solo ciudadano. Recibe: $solicitudes.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Mis solicitudes')

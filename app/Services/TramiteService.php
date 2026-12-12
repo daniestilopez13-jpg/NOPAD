@@ -30,6 +30,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TramiteService
 {
+    /** Recibe los repositorios de trámites, solicitudes, empresas y ciudadanos (para revisar el rol). */
     public function __construct(
         private TramiteRepositoryInterface $tramites,
         private SolicitudRepositoryInterface $solicitudes,
@@ -49,6 +50,8 @@ class TramiteService
     }
 
     /**
+     * Trámites de una solicitud (vigentes y anteriores), el más reciente primero.
+     *
      * @return Collection<int, Tramite>
      */
     public function listarPorSolicitud(int $idSolicitud): Collection
@@ -71,6 +74,8 @@ class TramiteService
     }
 
     /**
+     * Trámites asignados a una empresa, el más reciente primero.
+     *
      * @return Collection<int, Tramite>
      */
     public function listarPorEmpresa(int $idEmpresa): Collection
@@ -100,7 +105,7 @@ class TramiteService
      *
      * @throws AuthorizationException Si quien actúa no es un gestor activo.
      * @throws ModelNotFoundException Si la solicitud no existe.
-     * @throws ValidationException    Solicitud no pendiente, empresa inválida o plazo inválido.
+     * @throws ValidationException Solicitud no pendiente, empresa inválida o plazo inválido.
      */
     public function asignar(int $idSolicitud, int $idGestor, ?int $idEmpresa = null, array $datos = []): Tramite
     {
@@ -135,6 +140,7 @@ class TramiteService
             throw ValidationException::withMessages($errores);
         }
 
+        // El trámite nuevo y el paso de la solicitud a en_proceso se guardan juntos o ninguno.
         return DB::transaction(function () use ($solicitud, $empresa, $creacion, $limite, $datos) {
             $tramite = $this->tramites->create([
                 'id_solicitud' => $solicitud->id_solicitud,
@@ -162,7 +168,7 @@ class TramiteService
      *
      * @throws AuthorizationException Si quien actúa no es un operativo activo.
      * @throws ModelNotFoundException Si el trámite no existe.
-     * @throws ValidationException    Si el cambio de estado no está permitido.
+     * @throws ValidationException Si el cambio de estado no está permitido.
      */
     public function cambiarEstado(int $idTramite, int $idOperativo, string $nuevoEstado): Tramite
     {
@@ -180,6 +186,7 @@ class TramiteService
             ]);
         }
 
+        // El estado del trámite y el de su solicitud cambian juntos o ninguno.
         return DB::transaction(function () use ($idTramite, $nuevoEstado) {
             $actualizado = $this->tramites->cambiarEstado($idTramite, $nuevoEstado);
 
@@ -203,7 +210,7 @@ class TramiteService
      *
      * @throws AuthorizationException Si quien actúa no es un gestor activo.
      * @throws ModelNotFoundException Si el trámite no existe.
-     * @throws ValidationException    Trámite no vigente, misma empresa o empresa de otro tipo de residuo.
+     * @throws ValidationException Trámite no vigente, misma empresa o empresa de otro tipo de residuo.
      */
     public function reasignar(int $idTramite, int $idGestor, int $idEmpresaNueva, ?string $observaciones = null): Tramite
     {

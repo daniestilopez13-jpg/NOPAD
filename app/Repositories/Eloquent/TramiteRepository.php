@@ -9,16 +9,20 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Repositorio de la tabla `t_tramite`.
  *
+ * Qué hace cada método está explicado en TramiteRepositoryInterface;
+ * aquí se anota la consulta SQL equivalente.
+ *
  * @extends BaseRepository<Tramite>
  */
 class TramiteRepository extends BaseRepository implements TramiteRepositoryInterface
 {
+    /** Recibe el modelo Tramite (lo inyecta Laravel) y se lo pasa a BaseRepository. */
     public function __construct(Tramite $model)
     {
         parent::__construct($model);
     }
 
-    // SELECT * FROM t_tramite WHERE id_solicitud = ? ORDER BY fecha_creacion DESC;
+    /** SELECT * FROM t_tramite WHERE id_solicitud = ? ORDER BY fecha_creacion DESC; */
     public function porSolicitud(int $idSolicitud): Collection
     {
         return $this->query()
@@ -28,7 +32,7 @@ class TramiteRepository extends BaseRepository implements TramiteRepositoryInter
             ->get();
     }
 
-    // SELECT * FROM t_tramite WHERE id_solicitud = ? AND estado_tramite IN (...) ORDER BY fecha_creacion DESC LIMIT 1;
+    /** SELECT * FROM t_tramite WHERE id_solicitud = ? AND estado_tramite IN (...) ORDER BY fecha_creacion DESC LIMIT 1; */
     public function findPorSolicitudEnEstados(int $idSolicitud, array $estados): ?Tramite
     {
         return $this->query()
@@ -39,7 +43,7 @@ class TramiteRepository extends BaseRepository implements TramiteRepositoryInter
             ->first();
     }
 
-    // SELECT * FROM t_tramite WHERE id_empresas = ? ORDER BY fecha_creacion DESC;
+    /** SELECT * FROM t_tramite WHERE id_empresas = ? ORDER BY fecha_creacion DESC; */
     public function porEmpresa(int $idEmpresa): Collection
     {
         return $this->query()
@@ -49,11 +53,13 @@ class TramiteRepository extends BaseRepository implements TramiteRepositoryInter
             ->get();
     }
 
-    // SELECT t_tramite.* FROM t_tramite
-    //   JOIN t_solicitud ON t_solicitud.id_solicitud = t_tramite.id_solicitud
-    //  WHERE t_tramite.estado_tramite IN (...) AND t_solicitud.estado_solicitud = ?
-    //  ORDER BY t_solicitud.fecha_reporte, t_solicitud.hora_reporte, t_tramite.id_tramite;
-    // (más una consulta por relación: solicitud, residuo y empresa)
+    /**
+     * SELECT t_tramite.* FROM t_tramite
+     *   JOIN t_solicitud ON t_solicitud.id_solicitud = t_tramite.id_solicitud
+     *  WHERE t_tramite.estado_tramite IN (...) AND t_solicitud.estado_solicitud = ?
+     *  ORDER BY t_solicitud.fecha_reporte, t_solicitud.hora_reporte, t_tramite.id_tramite;
+     * (más una consulta por relación: solicitud, residuo y empresa)
+     */
     public function enCurso(array $estadosTramite, string $estadoSolicitud): Collection
     {
         return $this->query()
@@ -68,7 +74,7 @@ class TramiteRepository extends BaseRepository implements TramiteRepositoryInter
             ->get();
     }
 
-    // UPDATE t_tramite SET estado_tramite = ? WHERE id_tramite = ?;
+    /** UPDATE t_tramite SET estado_tramite = ? WHERE id_tramite = ?; */
     public function cambiarEstado(int $idTramite, string $estado): Tramite
     {
         return $this->update($idTramite, ['estado_tramite' => $estado]);

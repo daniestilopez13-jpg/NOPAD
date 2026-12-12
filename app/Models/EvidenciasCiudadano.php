@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Modelo de la tabla `t_evidencias_ciudadano` (fotos que adjunta el ciudadano).
  *
- * @property int    $id_evidencias
- * @property int    $id_solicitud
+ * @property int $id_evidencias
+ * @property int $id_solicitud
  * @property string $tipo_archivo
  * @property string $ruta_archivo
  */
@@ -24,6 +24,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class EvidenciasCiudadano extends Model
 {
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

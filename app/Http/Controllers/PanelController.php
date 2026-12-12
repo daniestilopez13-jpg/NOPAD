@@ -10,6 +10,12 @@ use Illuminate\View\View;
  */
 class PanelController extends Controller
 {
+    /**
+     * GET /panel
+     *
+     * Vista del panel con el ciudadano de la sesión y el nombre de su rol; la
+     * vista elige las tarjetas según el rol.
+     */
     public function index(Request $request): View
     {
         $ciudadano = $request->user('ciudadano');

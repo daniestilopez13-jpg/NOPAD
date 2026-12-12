@@ -1,3 +1,9 @@
+{{--
+    Edición de una solicitud propia (GET /solicitudes/{id}/editar). Solo ciudadano.
+    Las fotos no se editan aquí: se agregan desde el detalle. Si la solicitud
+    ya no está pendiente, se muestra el aviso en vez del formulario.
+    Recibe: $solicitud, $residuos y $upzs.
+--}}
 @extends('layouts.app')
 
 @section('titulo', "Editar solicitud #{$solicitud->id_solicitud}")

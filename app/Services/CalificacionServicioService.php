@@ -20,6 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CalificacionServicioService
 {
+    /** Recibe los repositorios de calificaciones y de solicitudes. */
     public function __construct(
         private CalificacionServicioRepositoryInterface $calificaciones,
         private SolicitudRepositoryInterface $solicitudes,
@@ -43,7 +44,7 @@ class CalificacionServicioService
      *
      * @throws ModelNotFoundException Si la solicitud no existe.
      * @throws AuthorizationException Si quien califica no es el dueño de la solicitud.
-     * @throws ValidationException    Solicitud no cerrada, ya calificada o puntuación inválida.
+     * @throws ValidationException Solicitud no cerrada, ya calificada o puntuación inválida.
      */
     public function calificar(int $idSolicitud, int $idCiudadano, array $datos): CalificacionServicio
     {
@@ -63,6 +64,7 @@ class CalificacionServicioService
             $errores['id_solicitud'] = 'Esta solicitud ya fue calificada.';
         }
 
+        // filter_var acepta "4" (así llega del formulario) y rechaza "4.5" o "abc".
         $puntuacion = isset($datos['puntuacion'])
             ? filter_var($datos['puntuacion'], FILTER_VALIDATE_INT)
             : false;

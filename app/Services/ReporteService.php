@@ -26,6 +26,7 @@ class ReporteService
     /** Texto para las solicitudes sin UPZ. */
     private const SIN_UPZ = 'Sin UPZ';
 
+    /** Recibe los repositorios de solicitudes y de tipos de residuo. */
     public function __construct(
         private SolicitudRepositoryInterface $solicitudes,
         private ResiduoRepositoryInterface $residuos,
@@ -52,6 +53,7 @@ class ReporteService
 
         $maximoDias = (int) config('nopad.reporte_max_dias');
 
+        // diffInDays no cuenta el primer día: del 1 al 1 da 0, pero el rango tiene 1 día.
         if ((int) $desde->diffInDays($hasta) + 1 > $maximoDias) {
             throw ValidationException::withMessages([
                 'hasta' => "El rango del reporte no puede superar {$maximoDias} días.",
@@ -151,6 +153,7 @@ class ReporteService
      */
     public function fila(Solicitud $solicitud): array
     {
+        // El repositorio carga los trámites ordenados por id_tramite: el último es el más reciente.
         $ultimoTramite = $solicitud->tramites->last();
 
         return [
@@ -207,6 +210,7 @@ class ReporteService
         return $resultado;
     }
 
+    /** Estado legible para el reporte: "en_proceso" se muestra "en proceso". */
     private function sinGuionBajo(string $valor): string
     {
         return str_replace('_', ' ', $valor);

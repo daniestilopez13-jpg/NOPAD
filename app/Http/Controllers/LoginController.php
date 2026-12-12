@@ -16,12 +16,15 @@ use Illuminate\View\View;
  */
 class LoginController extends Controller
 {
+    /** Recibe el Service de inicio de sesión. */
     public function __construct(
         private LoginService $loginService,
     ) {}
 
     /**
      * GET /login
+     *
+     * Formulario de inicio de sesión.
      */
     public function create(): View
     {
@@ -30,6 +33,9 @@ class LoginController extends Controller
 
     /**
      * POST /login
+     *
+     * Abre la sesión y lleva a la página que la persona quería ver antes de
+     * que le pidieran entrar (intended), o al panel.
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -45,6 +51,8 @@ class LoginController extends Controller
 
     /**
      * POST /logout
+     *
+     * Cierra la sesión y vuelve al login con un mensaje.
      */
     public function destroy(): RedirectResponse
     {

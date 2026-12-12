@@ -15,12 +15,15 @@ use Illuminate\View\View;
  */
 class RegistroController extends Controller
 {
+    /** Recibe el Service de ciudadanos. */
     public function __construct(
         private CiudadanoService $ciudadanoService,
     ) {}
 
     /**
      * GET /registro
+     *
+     * Formulario de registro.
      */
     public function create(): View
     {
@@ -29,6 +32,9 @@ class RegistroController extends Controller
 
     /**
      * POST /registro
+     *
+     * Crea la cuenta (activa, con rol ciudadano) y lleva al login con un
+     * mensaje. Un email repetido vuelve al formulario con el error.
      */
     public function store(RegistroRequest $request): RedirectResponse
     {

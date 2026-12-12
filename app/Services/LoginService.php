@@ -25,6 +25,7 @@ use Illuminate\Validation\ValidationException;
  */
 class LoginService
 {
+    /** Recibe el repositorio de ciudadanos (busca por email y contraseña). */
     public function __construct(
         private CiudadanoRepositoryInterface $ciudadanos,
     ) {}
@@ -32,9 +33,9 @@ class LoginService
     /**
      * Inicia sesión.
      *
-     * @param  string  $email       Email escrito en el formulario.
+     * @param  string  $email  Email escrito en el formulario.
      * @param  string  $contrasena  Contraseña en texto plano.
-     * @param  string  $ip          IP de quien intenta entrar ($request->ip()).
+     * @param  string  $ip  IP de quien intenta entrar ($request->ip()).
      *
      * @throws ValidationException Credenciales incorrectas, cuenta inactiva o demasiados intentos.
      */
@@ -92,12 +93,19 @@ class LoginService
         return $this->guard()->user();
     }
 
+    /**
+     * Guard de sesión de NOPAD ('ciudadano', en config/auth.php): usa la
+     * tabla t_ciudadano en lugar de la tabla users de Laravel.
+     */
     private function guard(): StatefulGuard
     {
         return Auth::guard('ciudadano');
     }
 
     /**
+     * Si ya se superaron los intentos permitidos (config nopad.login_max_intentos),
+     * corta el login y dice cuántos segundos faltan para volver a intentar.
+     *
      * @throws ValidationException
      */
     private function verificarBloqueo(string $llave): void

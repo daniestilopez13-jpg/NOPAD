@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Repositorio de la tabla `t_ciudadano`.
  *
+ * Qué hace cada método está explicado en CiudadanoRepositoryInterface;
+ * aquí se anota la consulta SQL equivalente.
+ *
  * @extends BaseRepository<Ciudadano>
  */
 class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryInterface
@@ -19,12 +22,13 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
     /** @var array<int, string> */
     private const RELACIONES_BASICAS = ['rol'];
 
+    /** Recibe el modelo Ciudadano (lo inyecta Laravel) y se lo pasa a BaseRepository. */
     public function __construct(Ciudadano $model)
     {
         parent::__construct($model);
     }
 
-    // SELECT * FROM t_ciudadano WHERE email_ciudadano = ? LIMIT 1;
+    /** SELECT * FROM t_ciudadano WHERE email_ciudadano = ? LIMIT 1; */
     public function findByEmail(string $email): ?Ciudadano
     {
         return $this->query()
@@ -48,7 +52,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
         return Hash::check($contrasena, $ciudadano->contrasena_ciudadano) ? $ciudadano : null;
     }
 
-    // SELECT EXISTS(SELECT 1 FROM t_ciudadano WHERE email_ciudadano = ? [AND id_ciudadano <> ?]);
+    /** SELECT EXISTS(SELECT 1 FROM t_ciudadano WHERE email_ciudadano = ? [AND id_ciudadano <> ?]); */
     public function existeEmail(string $email, ?int $exceptoId = null): bool
     {
         return $this->query()
@@ -57,7 +61,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
             ->exists();
     }
 
-    // SELECT * FROM t_ciudadano WHERE estado_ciudadano = ? ORDER BY apellido_ciudadano, nombre_ciudadano;
+    /** SELECT * FROM t_ciudadano WHERE estado_ciudadano = ? ORDER BY apellido_ciudadano, nombre_ciudadano; */
     public function porEstado(int $estado): Collection
     {
         return $this->query()
@@ -68,6 +72,15 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
             ->get();
     }
 
+    /**
+     * Filtro opcional por estado: con $estado solo trae las cuentas activas o
+     * las inactivas; con null trae todas.
+     *
+     * SELECT * FROM t_ciudadano
+     *  [WHERE (nombre_ciudadano LIKE ? OR apellido_ciudadano LIKE ? OR email_ciudadano LIKE ? OR telefono_ciudadano LIKE ?)]
+     *  [AND estado_ciudadano = ?]
+     *  ORDER BY apellido_ciudadano, nombre_ciudadano LIMIT ? OFFSET ?;
+     */
     public function buscar(?string $termino, int $perPage = 15, ?int $estado = null): LengthAwarePaginator
     {
         $termino = trim((string) $termino);
@@ -92,7 +105,7 @@ class CiudadanoRepository extends BaseRepository implements CiudadanoRepositoryI
             ->withQueryString();
     }
 
-    // UPDATE t_ciudadano SET estado_ciudadano = ? WHERE id_ciudadano = ?;
+    /** UPDATE t_ciudadano SET estado_ciudadano = ? WHERE id_ciudadano = ?; */
     public function cambiarEstado(int $idCiudadano, int $estado): Ciudadano
     {
         return $this->update($idCiudadano, ['estado_ciudadano' => $estado]);

@@ -82,6 +82,7 @@ class ReporteSolicitudesExportador
         $recortado = false;
 
         foreach ($filas as $fila) {
+            // Si llega una fila cuando ya hay $maximo, quedan más: se marca el recorte y se deja de leer.
             if (count($incluidas) === $maximo) {
                 $recortado = true;
 

@@ -1,3 +1,12 @@
+{{--
+    Plantilla base de todas las pantallas (menos el PDF del reporte).
+
+    Trae los estilos de toda la aplicación, la barra superior con la sesión y el
+    aviso verde de éxito (session('success')). Cada vista la usa con
+    @extends('layouts.app') y llena dos secciones:
+      - titulo:    texto de la pestaña del navegador.
+      - contenido: el cuerpo de la pantalla.
+--}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -239,6 +248,7 @@
     <header class="barra">
         <a class="marca" href="{{ auth('ciudadano')->check() ? route('panel') : url('/') }}">NOPAD</a>
 
+        {{-- Con sesión: nombre, rol y Cerrar sesión. Sin sesión: Iniciar sesión y Registrarme (sin repetir el de la página actual). --}}
         <nav class="sesion" aria-label="Cuenta">
             @auth('ciudadano')
                 <span>
@@ -263,6 +273,7 @@
     </header>
 
     <main class="contenido">
+        {{-- Mensaje que dejan los controllers con ->with('success', ...) tras guardar algo. --}}
         @if (session('success'))
             <p class="alerta exito">{{ session('success') }}</p>
         @endif

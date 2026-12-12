@@ -1,3 +1,9 @@
+{{--
+    Reporte de solicitudes (GET /reportes/solicitudes). Gestor y administrador.
+    Filtros por estado y rango de fechas, resumen por estado, residuo y UPZ,
+    tabla paginada y enlaces para descargar el mismo reporte en Excel o PDF.
+    Recibe: $filtros, $estados, $resumen, $encabezados y $pagina (filas ya armadas).
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Reporte de solicitudes')

@@ -1,3 +1,11 @@
+{{--
+    Detalle de un trámite para el operativo (GET /operativo/tramites/{id}).
+
+    Muestra la solicitud, el trámite y sus fotos. Mientras el trámite está
+    vigente ($vigente) muestra los botones para cambiar el estado y el
+    formulario para subir una foto; finalizado o cancelado, solo se consulta.
+    Recibe: $tramite (con evidencias), $solicitud y $vigente.
+--}}
 @extends('layouts.app')
 
 @section('titulo', "Trámite #{$tramite->id_tramite}")
@@ -6,6 +14,7 @@
     @php
         $estados = config('nopad.estado_tramite');
         $disco = \Illuminate\Support\Facades\Storage::disk(config('nopad.evidencias_disco'));
+        // ?fotos=pesadas lo pone bootstrap/app.php cuando PHP descartó la petición por pesar demasiado.
         $peticionDescartada = request()->query('fotos') === 'pesadas';
         $maxMb = config('nopad.evidencia_max_bytes') / 1024 / 1024;
 

@@ -25,6 +25,9 @@ class EvidenciaCiudadanoRequest extends FormRequest
     }
 
     /**
+     * Reglas de formato de cada campo. Si alguna falla, Laravel vuelve al
+     * formulario con los errores y el controller no llega a ejecutarse.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -36,6 +39,8 @@ class EvidenciaCiudadanoRequest extends FormRequest
     }
 
     /**
+     * Mensajes de error en español que ve el usuario (campo.regla => texto).
+     *
      * @return array<string, string>
      */
     public function messages(): array
@@ -50,6 +55,7 @@ class EvidenciaCiudadanoRequest extends FormRequest
     /**
      * Reglas de las fotos, compartidas con CrearSolicitudRequest.
      *
+     * @param  bool  $obligatorias  true en el detalle (subir fotos); false al crear la solicitud.
      * @return array<string, array<mixed>>
      */
     public static function reglasFotos(bool $obligatorias): array
@@ -61,6 +67,7 @@ class EvidenciaCiudadanoRequest extends FormRequest
                 $obligatorias ? 'required' : 'nullable',
                 'array',
                 'max:'.config('nopad.evidencias_ciudadano_max_fotos'),
+                // Peso total de las fotos de esta petición (la regla max de abajo mide cada foto por separado).
                 function (string $attribute, mixed $value, Closure $fail) use ($maxBytes): void {
                     $total = collect(is_array($value) ? $value : [])
                         ->filter(fn (mixed $archivo) => $archivo instanceof UploadedFile)
@@ -71,11 +78,14 @@ class EvidenciaCiudadanoRequest extends FormRequest
                     }
                 },
             ],
+            // La regla max de un archivo se mide en KB; config guarda bytes.
             'archivos.*' => ['file', 'mimes:jpg,jpeg,png', 'max:'.intdiv($maxBytes, 1024)],
         ];
     }
 
     /**
+     * Mensajes de error de las fotos, compartidos con CrearSolicitudRequest.
+     *
      * @return array<string, string>
      */
     public static function mensajesFotos(): array

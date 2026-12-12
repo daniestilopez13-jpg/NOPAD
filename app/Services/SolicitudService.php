@@ -44,6 +44,7 @@ class SolicitudService
      */
     private const EDITABLES = ['id_residuo', 'direccion', 'upz', 'descripcion'];
 
+    /** Recibe los repositorios de solicitudes, ciudadanos, tipos de residuo y trámites. */
     public function __construct(
         private SolicitudRepositoryInterface $solicitudes,
         private CiudadanoRepositoryInterface $ciudadanos,
@@ -133,6 +134,7 @@ class SolicitudService
         $datos['prioridad'] ??= config('nopad.prioridad_defecto');
         $datos['fecha_reporte'] ??= now()->toDateString();
         $datos['hora_reporte'] ??= now()->format('H:i:s');
+        // El estado y la fecha de cierre no los decide quien registra: siempre nace pendiente y abierta.
         $datos['estado_solicitud'] = config('nopad.estado_solicitud.pendiente');
         unset($datos['fecha_cierre']);
 
@@ -292,6 +294,12 @@ class SolicitudService
     }
 
     /**
+     * Reglas de los datos de la solicitud. Junta todos los errores en una
+     * sola excepción.
+     *
+     * Al registrar ($esNueva) se exigen el ciudadano activo, el residuo y la
+     * UPZ; al actualizar solo se revisan los campos que llegan.
+     *
      * @param  array<string, mixed>  $datos
      *
      * @throws ValidationException
@@ -337,7 +345,14 @@ class SolicitudService
         }
     }
 
-    /** @throws ValidationException */
+    /**
+     * Solo una solicitud pendiente se puede modificar o cancelar: una vez
+     * asignada, la atiende la empresa.
+     *
+     * @param  string  $accion  Verbo para el mensaje ("modificar", "cancelar").
+     *
+     * @throws ValidationException
+     */
     private function exigirPendiente(Solicitud $solicitud, string $accion): void
     {
         if ($solicitud->estado_solicitud !== config('nopad.estado_solicitud.pendiente')) {
@@ -347,7 +362,13 @@ class SolicitudService
         }
     }
 
-    /** @throws AuthorizationException */
+    /**
+     * El ciudadano solo puede ver o modificar sus propias solicitudes.
+     *
+     * @param  string  $accion  Verbo para el mensaje ("ver", "modificar").
+     *
+     * @throws AuthorizationException Si la solicitud es de otro ciudadano (403).
+     */
     private function exigirDueno(Solicitud $solicitud, int $idCiudadano, string $accion): void
     {
         if ((int) $solicitud->id_ciudadano !== $idCiudadano) {
@@ -355,6 +376,7 @@ class SolicitudService
         }
     }
 
+    /** El ciudadano que registra la solicitud debe existir y estar activo. */
     private function esCiudadanoActivo(int $idCiudadano): bool
     {
         $ciudadano = $this->ciudadanos->find($idCiudadano);

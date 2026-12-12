@@ -14,6 +14,9 @@ use InvalidArgumentException;
 /**
  * Repositorio de la tabla `t_solicitud`.
  *
+ * Qué hace cada método está explicado en SolicitudRepositoryInterface;
+ * aquí se anota la consulta SQL equivalente.
+ *
  * @extends BaseRepository<Solicitud>
  */
 class SolicitudRepository extends BaseRepository implements SolicitudRepositoryInterface
@@ -21,12 +24,13 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
     /** Columnas por las que se puede agrupar el reporte (contarPor). */
     private const COLUMNAS_CONTEO = ['estado_solicitud', 'id_residuo', 'upz'];
 
+    /** Recibe el modelo Solicitud (lo inyecta Laravel) y se lo pasa a BaseRepository. */
     public function __construct(Solicitud $model)
     {
         parent::__construct($model);
     }
 
-    // SELECT * FROM t_solicitud WHERE id_ciudadano = ? ORDER BY fecha_reporte DESC, hora_reporte DESC;
+    /** SELECT * FROM t_solicitud WHERE id_ciudadano = ? ORDER BY fecha_reporte DESC, hora_reporte DESC; */
     public function porCiudadano(int $idCiudadano): Collection
     {
         return $this->query()
@@ -37,7 +41,7 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
             ->get();
     }
 
-    // SELECT * FROM t_solicitud WHERE estado_solicitud = ? ORDER BY fecha_reporte, hora_reporte;
+    /** SELECT * FROM t_solicitud WHERE estado_solicitud = ? ORDER BY fecha_reporte, hora_reporte; */
     public function porEstado(string $estado): Collection
     {
         return $this->query()
@@ -48,6 +52,10 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
             ->get();
     }
 
+    /**
+     * SELECT * FROM t_solicitud WHERE id_solicitud = ? LIMIT 1;
+     * (más una consulta por relación: ciudadano, residuo, trámites con su empresa, evidencias y calificación)
+     */
     public function findDetalle(int $idSolicitud): ?Solicitud
     {
         return $this->find($idSolicitud, [
@@ -59,25 +67,32 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
         ]);
     }
 
-    // UPDATE t_solicitud SET estado_solicitud = ? WHERE id_solicitud = ?;
+    /** UPDATE t_solicitud SET estado_solicitud = ? WHERE id_solicitud = ?; */
     public function cambiarEstado(int $idSolicitud, string $estado): Solicitud
     {
         return $this->update($idSolicitud, ['estado_solicitud' => $estado]);
     }
 
+    /** La consulta de consultaReporte() con LIMIT ? OFFSET ? (más un COUNT(*) para el total de páginas). */
     public function paginarReporte(array $filtros, int $porPagina = 20): LengthAwarePaginator
     {
         return $this->consultaReporte($filtros)->paginate($porPagina);
     }
 
+    /**
+     * La consulta de consultaReporte() leída por bloques, para exportar sin
+     * cargar todas las filas en memoria.
+     */
     public function recorrerReporte(array $filtros): LazyCollection
     {
+        // lazy() y no lazyById(): lazyById ordena por id y se perdería el orden por fecha y hora del reporte.
         return $this->consultaReporte($filtros)->lazy();
     }
 
-    // SELECT <columna>, COUNT(*) AS total FROM t_solicitud WHERE <filtros> GROUP BY <columna> ORDER BY <columna>;
+    /** SELECT <columna>, COUNT(*) AS total FROM t_solicitud WHERE <filtros> GROUP BY <columna> ORDER BY <columna>; */
     public function contarPor(string $columna, array $filtros): array
     {
+        // Lista blanca: el nombre de la columna va tal cual en el SQL, así que no se acepta cualquiera.
         if (! in_array($columna, self::COLUMNAS_CONTEO, true)) {
             throw new InvalidArgumentException("No se puede agrupar el reporte por la columna [{$columna}].");
         }
@@ -92,7 +107,7 @@ class SolicitudRepository extends BaseRepository implements SolicitudRepositoryI
             ->all();
     }
 
-    // SELECT AVG(c.puntuacion) FROM t_solicitud JOIN t_calificacion_servicio c ON ... WHERE <filtros>;
+    /** SELECT AVG(c.puntuacion) FROM t_solicitud JOIN t_calificacion_servicio c ON ... WHERE <filtros>; */
     public function promedioCalificacion(array $filtros): ?float
     {
         $promedio = $this->filtrarReporte($filtros)

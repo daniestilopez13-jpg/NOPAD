@@ -18,15 +18,21 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ReporteController extends Controller
 {
+    /** Recibe el Service del reporte. */
     public function __construct(private ReporteService $reporteService) {}
 
     /**
      * GET /reportes/solicitudes?estado=&desde=&hasta=
+     *
+     * Pantalla del reporte: filtros, resumen y una página de solicitudes.
+     * Sin filtros muestra el mes en curso.
      */
     public function index(ReporteRequest $request): View
     {
         $filtros = $this->filtros($request);
 
+        // appends: los enlaces Anterior/Siguiente conservan los filtros.
+        // through: cada solicitud de la página se convierte en una fila del reporte.
         $pagina = $this->reporteService->paginar($filtros)
             ->appends(array_filter($filtros))
             ->through(fn (Solicitud $solicitud): array => $this->reporteService->fila($solicitud));

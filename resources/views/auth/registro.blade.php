@@ -1,3 +1,8 @@
+{{--
+    Registro público de ciudadanos (GET /registro). Solo para visitantes sin sesión.
+    Lo procesa RegistroController@store: la cuenta queda activa y con rol
+    ciudadano. No hay campo de rol: nadie puede darse otro rol desde aquí.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Registro')
@@ -6,6 +11,7 @@
     <section class="tarjeta angosta">
         <h1>Crear cuenta</h1>
 
+        {{-- novalidate: los errores los revisa el servidor y se muestran en español junto a cada campo. --}}
         <form method="POST" action="{{ route('registro.store') }}" novalidate>
             @csrf
 

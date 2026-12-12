@@ -26,6 +26,7 @@ class CiudadanoService
      */
     private const OPCIONALES = ['telefono_ciudadano'];
 
+    /** Recibe los repositorios de ciudadanos y de roles. */
     public function __construct(
         private CiudadanoRepositoryInterface $ciudadanos,
         private RolRepositoryInterface $roles,

@@ -12,12 +12,16 @@ use Illuminate\Http\RedirectResponse;
  */
 class OperativoEvidenciaController extends Controller
 {
+    /** Recibe el Service de las fotos del trámite. */
     public function __construct(
         private EvidenciasTramiteService $evidenciasService,
     ) {}
 
     /**
      * POST /operativo/tramites/{id}/evidencias
+     *
+     * Guarda la foto con el operativo de la sesión y vuelve al detalle del
+     * trámite con un mensaje.
      */
     public function store(EvidenciaTramiteRequest $request, int $id): RedirectResponse
     {

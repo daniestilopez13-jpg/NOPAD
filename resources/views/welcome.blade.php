@@ -1,3 +1,8 @@
+{{--
+    Página de inicio pública (GET /). Explica qué es NOPAD, a quién sirve y cómo
+    funciona. Con sesión abierta muestra "Ir a mi panel"; sin sesión, los botones
+    de iniciar sesión y de registro.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Inicio')

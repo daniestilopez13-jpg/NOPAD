@@ -21,6 +21,7 @@ use Illuminate\View\View;
  */
 class GestionSolicitudController extends Controller
 {
+    /** Recibe los Services de solicitudes y de trámites. */
     public function __construct(
         private SolicitudService $solicitudService,
         private TramiteService $tramiteService,
@@ -28,6 +29,9 @@ class GestionSolicitudController extends Controller
 
     /**
      * GET /gestion/solicitudes?estado=pendiente
+     *
+     * Bandeja con las solicitudes del estado elegido (pendientes si no se
+     * elige), de la más antigua a la más reciente.
      */
     public function index(FiltroSolicitudesRequest $request): View
     {
@@ -78,6 +82,9 @@ class GestionSolicitudController extends Controller
 
     /**
      * PATCH /gestion/solicitudes/{id}/cerrar
+     *
+     * Cierra la solicitud y vuelve a su detalle con un mensaje. Si no se puede
+     * (no está atendida o el trámite no está finalizado), vuelve con el error.
      */
     public function cerrar(Request $request, int $id): RedirectResponse
     {
@@ -89,6 +96,8 @@ class GestionSolicitudController extends Controller
 
     /**
      * DELETE /gestion/solicitudes/{id} (borrado lógico: queda cancelada).
+     *
+     * Solo una solicitud pendiente; vuelve a la bandeja con un mensaje.
      */
     public function destroy(Request $request, int $id): RedirectResponse
     {
@@ -98,6 +107,7 @@ class GestionSolicitudController extends Controller
             ->with('success', "La solicitud #{$id} quedó cancelada.");
     }
 
+    /** Id del gestor de la sesión: nunca se toma de la URL ni del formulario. */
     private function idGestor(Request $request): int
     {
         return (int) $request->user('ciudadano')->id_ciudadano;

@@ -34,12 +34,15 @@ class EmpresaRecolectoraService
      */
     private const EDITABLES = ['telefono', 'correo'];
 
+    /** Recibe los repositorios de empresas y de tipos de residuo. */
     public function __construct(
         private EmpresaRecolectoraRepositoryInterface $empresas,
         private ResiduoRepositoryInterface $residuos,
     ) {}
 
     /**
+     * Todas las empresas, con el tipo de residuo que recolecta cada una.
+     *
      * @return Collection<int, EmpresaRecolectora>
      */
     public function listar(): Collection
@@ -48,6 +51,8 @@ class EmpresaRecolectoraService
     }
 
     /**
+     * Una empresa con su tipo de residuo.
+     *
      * @throws ModelNotFoundException Si no existe (Laravel responde 404).
      */
     public function obtener(int $idEmpresa): EmpresaRecolectora
@@ -125,6 +130,9 @@ class EmpresaRecolectoraService
     }
 
     /**
+     * Reglas que dependen de la base de datos: nombre y NIT sin repetir y un
+     * tipo de residuo válido. Junta todos los errores en una sola excepción.
+     *
      * @param  array<string, mixed>  $datos
      *
      * @throws ValidationException

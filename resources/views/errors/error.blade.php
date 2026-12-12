@@ -1,3 +1,10 @@
+{{--
+    Página única de errores (GET /error/{codigo}), la arma ErrorController.
+
+    No usa layouts.app a propósito: así se muestra aunque falle algo del layout
+    o de la sesión. Recibe: $codigo, $titulo, $mensaje, $es5xx, $referencia
+    (solo en errores 5xx, para buscar en el log) y $volver (enlace de regreso).
+--}}
 <!DOCTYPE html>
 <html lang="es">
 <head>

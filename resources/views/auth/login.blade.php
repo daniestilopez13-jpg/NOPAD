@@ -1,3 +1,8 @@
+{{--
+    Formulario de inicio de sesión (GET /login). Solo para visitantes sin sesión.
+    Lo procesa LoginController@store; los errores (credenciales, cuenta inactiva,
+    demasiados intentos) llegan en $errors bajo el campo del email.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Iniciar sesión')
@@ -6,6 +11,7 @@
     <section class="tarjeta angosta">
         <h1>Iniciar sesión</h1>
 
+        {{-- novalidate: los errores los revisa el servidor y se muestran en español junto a cada campo. --}}
         <form method="POST" action="{{ route('login.store') }}" novalidate>
             @csrf
 

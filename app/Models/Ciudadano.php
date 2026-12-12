@@ -52,6 +52,12 @@ class Ciudadano extends Model implements AuthenticatableContract
         return '';
     }
 
+    /**
+     * Tipos con los que Laravel lee y guarda estas columnas (por ejemplo, las
+     * fechas llegan como Carbon para poder usar ->format() en las vistas).
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

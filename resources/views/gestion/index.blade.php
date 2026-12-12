@@ -1,3 +1,9 @@
+{{--
+    Bandeja del gestor (GET /gestion/solicitudes?estado=...). Solo rol gestor.
+    Una pestaña por estado y la tabla de solicitudes de ese estado, la más
+    antigua primero. Recibe: $estado (el elegido), $estados (todos) y
+    $solicitudes. Un estado inválido vuelve aquí con el error en 'estado'.
+--}}
 @extends('layouts.app')
 
 @section('titulo', 'Bandeja del gestor')
