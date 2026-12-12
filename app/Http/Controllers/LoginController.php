@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Services\LoginService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -59,5 +60,22 @@ class LoginController extends Controller
         $this->loginService->logout();
 
         return redirect()->route('login')->with('success', 'Cerraste sesión.');
+    }
+
+    /**
+     * GET /logout
+     *
+     * Para quien escribe la dirección a mano: no cierra la sesión, solo avisa
+     * cómo hacerlo (en el panel) o que no hay ninguna abierta (en el login).
+     * Si GET la cerrara, un enlace o una imagen de otro sitio podría sacar a
+     * la persona sin que lo pidiera.
+     */
+    public function avisarLogout(Request $request): RedirectResponse
+    {
+        if ($request->user('ciudadano') === null) {
+            return redirect()->route('login')->with('aviso', 'No tienes una sesión abierta.');
+        }
+
+        return redirect()->route('panel')->with('aviso', 'Para salir, usa el botón Cerrar sesión.');
     }
 }

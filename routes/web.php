@@ -29,6 +29,10 @@ Route::middleware('guest:ciudadano')->group(function () {
     Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store');
 });
 
+// Con o sin sesión: GET /logout no cierra nada, solo avisa. Va fuera del grupo de
+// abajo para que auth:ciudadano no lo guarde como la página a la que volver tras el login.
+Route::get('/logout', [LoginController::class, 'avisarLogout'])->name('logout.aviso');
+
 // Solo con sesión abierta. Sin sesión, auth:ciudadano manda al login; con la
 // cuenta inactivada, activa cierra la sesión y también manda al login.
 Route::middleware(['auth:ciudadano', 'activa'])->group(function () {

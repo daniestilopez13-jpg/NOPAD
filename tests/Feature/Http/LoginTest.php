@@ -110,8 +110,11 @@ test('el cierre de sesión no acepta GET', function () {
         $mock->shouldNotReceive('logout');
     });
 
-    // Route::fallback atiende cualquier GET que no exista, por eso es 404 y no 405.
+    // GET /logout solo avisa cómo salir; la sesión se cierra únicamente con POST.
     $this->actingAs(ciudadanoConRol(), 'ciudadano')
         ->get('/logout')
-        ->assertRedirect(route('error', 404));
+        ->assertRedirect(route('panel'))
+        ->assertSessionHas('aviso', 'Para salir, usa el botón Cerrar sesión.');
+
+    $this->assertAuthenticated('ciudadano');
 });

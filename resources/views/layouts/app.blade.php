@@ -2,8 +2,8 @@
     Plantilla base de todas las pantallas (menos el PDF del reporte).
 
     Trae los estilos de toda la aplicación, la barra superior con la sesión y el
-    aviso verde de éxito (session('success')). Cada vista la usa con
-    @extends('layouts.app') y llena dos secciones:
+    aviso verde de éxito (session('success')) o el neutro (session('aviso')).
+    Cada vista la usa con @extends('layouts.app') y llena dos secciones:
       - titulo:    texto de la pestaña del navegador.
       - contenido: el cuerpo de la pantalla.
 --}}
@@ -84,6 +84,7 @@
         /* Avisos */
         .alerta { margin: 0 0 16px; padding: 12px 16px; border-radius: 4px; }
         .alerta.exito { background: var(--suave); border-left: 4px solid var(--verde); }
+        .alerta.aviso { background: #fff; border-left: 4px solid var(--texto-suave); }
         .alerta.error { background: var(--peligro-suave); border-left: 4px solid var(--peligro); }
         .alerta ul { margin: 0; padding-left: 18px; }
 
@@ -276,6 +277,11 @@
         {{-- Mensaje que dejan los controllers con ->with('success', ...) tras guardar algo. --}}
         @if (session('success'))
             <p class="alerta exito">{{ session('success') }}</p>
+        @endif
+
+        {{-- Aviso neutro: ni éxito ni error (por ejemplo, al abrir GET /logout). --}}
+        @if (session('aviso'))
+            <p class="alerta aviso">{{ session('aviso') }}</p>
         @endif
 
         @yield('contenido')
